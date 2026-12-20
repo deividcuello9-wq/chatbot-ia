@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Torre — un scrollytelling 3D</title>
+<style>
+  :root { --ink: #10151c; --paper: rgba(255,255,255,.88); --accent: #e8a33d; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #bfd9ee; color: var(--ink); font-family: Georgia, "Times New Roman", serif; }
+
+  /* 1. El lienzo 3D queda FIJO detrás de todo */
+  #scene { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; }
+
+  /* 2. El texto hace scroll por encima: su altura total = duración de la "película" */
+  main { position: relative; z-index: 1; }
+  .step { min-height: 130vh; display: flex; align-items: center; padding: 0 6vw; }
+  .step:first-child { min-height: 100vh; }
+  .step[data-align="right"] { justify-content: flex-end; }
+  .step[data-align="center"] { justify-content: center; text-align: center; }
+
+  .card {
+    max-width: 380px; background: var(--paper); backdrop-filter: blur(8px);
+    padding: 28px 30px; border-radius: 4px; box-shadow: 0 10px 40px rgba(0,0,0,.15);
+    opacity: .15; transform: translateY(30px); transition: opacity .6s, transform .6s;
+  }
+  .step.active .card { opacity: 1; transform: none; }
+  .kicker { font: 600 11px/1 system-ui, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: 44px; line-height: 1.05; margin: 10px 0 14px; font-weight: 400; }
+  h2 { font-size: 30px; line-height: 1.1; margin: 10px 0 12px; font-weight: 400; }
+  p  { font-size: 17px; line-height: 1.55; }
+  .hint { margin-top: 18px; font: 13px system-ui, sans-serif; opacity: .6; }
+  .hint::after { content: " ↓"; display: inline-block; animation: bob 1.4s infinite; }
+  @keyframes bob { 50% { transform: translateY(4px); } }
+
+  /* 3. La "barra de tiempo" de la película */
+  .timeline {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; align-items: center; gap: 14px;
+    padding: 12px 20px; font: 12px/1 ui-monospace, Menlo, monospace; color: #fff;
+    background: linear-gradient(transparent, rgba(0,0,0,.55));
+  }
+  .bar { flex: 1; height: 3px; background: rgba(255,255,255,.25); border-radius: 2px; position: relative; }
+  .fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--accent); border-radius: 2px; }
+  .marks span { position: absolute; top: -3px; width: 1px; height: 9px; background: rgba(255,255,255,.5); }
+  .tc { min-width: 70px; }
+  .chapter { min-width: 150px; text-align: right; opacity: .85; }
+  @media (max-width: 640px) { h1 { font-size: 34px; } .card { max-width: 100%; } .chapter { display: none; } }
+</style>
+<script type="importmap">
+  { "imports": { "three": "https://unpkg.com/three@0.170.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<main>
+  <section class="step" data-align="left" data-chapter="Solar">
+    <div class="card">
+      <span class="kicker">Capítulo 1</span>
+      <h1>La Torre</h1>
+      <p>Esto empieza con un solar vacío. Haz scroll: la rueda del ratón es la barra de tiempo de esta película.</p>
+      <div class="hint">Baja despacio</div>
+    </div>
+  </section>
+  <section class="step" data-align="right" data-chapter="Cimientos">
+    <div class="card">
+      <span class="kicker">Capítulo 2</span>
+      <h2>Cimientos</h2>
+      <p>Bajo tierra, lo que nadie ve aguanta todo lo demás. La losa de hormigón sale del suelo mientras bajas.</p>
+    </div>
+  </section>
+  <section class="step" data-align="left" data-chapter="Estructura">
+    <div class="card">
+      <span class="kicker">Capítulo 3</span>
+      <h2>Planta a planta</h2>
+      <p>Cada vez que bajas un poco, la obra avanza un poco más: primero los pilares, después la losa. Para, y la obra se para contigo.</p>
+    </div>
+  </section>
+  <section class="step" data-align="right" data-chapter="Estructura">
+    <div class="card">
+      <span class="kicker">Capítulo 3 · cont.</span>
+      <h2>La grúa no descansa</h2>
+      <p>La grúa crece con el edificio y gira con tu scroll. Sube un poco y verás cómo se deshace la planta de arriba.</p>
+    </div>
+  </section>
+  <section class="step" data-align="left" data-chapter="Fachada">
+    <div class="card">
+      <span class="kicker">Capítulo 4</span>
+      <h2>La piel de cristal</h2>
+      <p>Se cierra la fachada, de abajo arriba, y la grúa se despide.</p>
+    </div>
+  </section>
+  <section class="step" data-align="right" data-chapter="Noche">
+    <div class="card">
+      <span class="kicker">Capítulo 5</span>
+      <h2>Se hace de noche</h2>
+      <p>El cielo cambia de color y las primeras ventanas se encienden. El edificio ya está vivo.</p>
+    </div>
+  </section>
+  <section class="step" data-align="center" data-chapter="Fin">
+    <div class="card">
+      <span class="kicker">Fin</span>
+      <h2>Ahora rebobina</h2>
+      <p>Sube otra vez. Como en un vídeo, la historia vuelve hacia atrás, fotograma a fotograma.</p>
+    </div>
+  </section>
+</main>
+
+<div class="timeline" aria-hidden="true">
+  <span class="tc">00:00:00</span>
+  <div class="bar"><div class="fill"></div><div class="marks"></div></div>
+  <span class="chapter">Solar</span>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+
+/* ================================================================
+   UTILIDADES — la base de cualquier scrollytelling
+   ================================================================ */
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+// Convierte el progreso global (0..1) en el progreso de un tramo (0..1)
+const range = (p, start, end) => clamp((p - start) / (end - start));
+const ease  = t => t * t * (3 - 2 * t);               // smoothstep
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const lerp = (a, b, t) => a + (b - a) * t;
+
+// Aleatorio con semilla: el barrio sale siempre igual
+let seed = 7;
+const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+/* ================================================================
+   ESCENA
+   ================================================================ */
+const canvas = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+const scene = new THREE.Scene();
+const SKY_DAY = new THREE.Color(0xbfd9ee), SKY_DUSK = new THREE.Color(0xe9a06b), SKY_NIGHT = new THREE.Color(0x141b33);
+scene.background = SKY_DAY.clone();
+scene.fog = new THREE.Fog(SKY_DAY.clone(), 70, 200);
+
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 500);
+
+const hemi = new THREE.HemisphereLight(0xe6f2ff, 0x6b5a45, 1.3);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 2.4);
+sun.position.set(35, 60, 25);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 160 });
+scene.add(sun);
+
+const box = (w, h, d, mat) => {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.castShadow = m.receiveShadow = true;
+  return m;
+};
+
+// Suelo, calles y solar
+const grass = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshStandardMaterial({ color: 0x7f9268, roughness: 1 }));
+grass.rotation.x = -Math.PI / 2; grass.receiveShadow = true; scene.add(grass);
+
+const roadMat = new THREE.MeshStandardMaterial({ color: 0x3b3f45, roughness: .9 });
+for (const k of [-1, 1]) {
+  const r1 = box(200, .05, 5, roadMat); r1.position.set(0, .03, k * 14); scene.add(r1);
+  const r2 = box(5, .05, 200, roadMat); r2.position.set(k * 14, .03, 0); scene.add(r2);
+}
+const lot = box(22, .06, 22, new THREE.MeshStandardMaterial({ color: 0x9c7b55, roughness: 1 }));
+lot.position.y = .03; scene.add(lot);
+
+/* Texturas de ventanas dibujadas en un <canvas> */
+function windows(lit, cols = 16) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = lit ? '#000' : '#2c3e4f'; g.fillRect(0, 0, 256, 64);
+  const w = 256 / cols;
+  for (let x = 0; x < cols; x++) {
+    if (lit) {
+      if (Math.random() < .5) { g.fillStyle = `hsl(${38 + Math.random() * 14},95%,${55 + Math.random() * 25}%)`; g.fillRect(x * w + 2, 6, w - 4, 50); }
+    } else {
+      const grd = g.createLinearGradient(0, 0, 0, 64);
+      grd.addColorStop(0, '#9cc4dc'); grd.addColorStop(1, '#4f7c99');
+      g.fillStyle = grd; g.fillRect(x * w + 2, 6, w - 4, 50);
+    }
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+// Barrio alrededor (contexto)
+const neighMats = [0xd8cfc0, 0xb9b3a8, 0xc98f6b, 0x9aa5ad].map(color =>
+  new THREE.MeshStandardMaterial({ color, roughness: .85, emissive: 0xffc77a, emissiveMap: windows(true, 6), emissiveIntensity: 0 }));
+for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) {
+  if (Math.abs(i) <= 1 && Math.abs(j) <= 1) continue;
+  if (rand() < .25) continue;
+  const h = 3 + rand() * (Math.abs(i) + Math.abs(j) < 5 ? 10 : 6);
+  const b = box(6 + rand() * 4, h, 6 + rand() * 4, neighMats[Math.floor(rand() * 4)]);
+  b.position.set(i * 14, h / 2, j * 14);
+  scene.add(b);
+}
+
+/* ================================================================
+   EL EDIFICIO — cada pieza sabe "en qué momento" de la película aparece
+   ================================================================ */
+const FLOORS = 14, FLOOR_H = 3, W = 12;
+const concrete = new THREE.MeshStandardMaterial({ color: 0xc9c5bd, roughness: .9 });
+const building = new THREE.Group(); scene.add(building);
+
+// Cimentación
+const foundation = box(W + 2, 1.2, W + 2, new THREE.MeshStandardMaterial({ color: 0x8e8a83, roughness: 1 }));
+building.add(foundation);
+
+// Plantas
+const floors = [];
+const glassBase = windows(false);
+for (let i = 0; i < FLOORS; i++) {
+  const g = new THREE.Group();
+  g.position.y = 1.2 + i * FLOOR_H;
+
+  const cols = new THREE.Group();
+  for (const x of [-1, 0, 1]) for (const z of [-1, 0, 1]) {
+    if (x === 0 && z === 0) continue;
+    const c = box(.55, FLOOR_H, .55, concrete);
+    c.position.set(x * (W / 2 - .4), FLOOR_H / 2, z * (W / 2 - .4));
+    cols.add(c);
+  }
+  g.add(cols);
+
+  const slab = box(W, .35, W, concrete);
+  g.add(slab);
+
+  const glass = box(W - .5, FLOOR_H - .35, W - .5, new THREE.MeshStandardMaterial({
+    map: glassBase, metalness: .35, roughness: .15, transparent: true, opacity: 0,
+    emissive: 0xffffff, emissiveMap: windows(true), emissiveIntensity: 0,
+  }));
+  glass.position.y = FLOOR_H / 2 + .17;
+  g.add(glass);
+
+  building.add(g);
+  floors.push({ g, cols, slab, glass });
+}
+// Remate en la azotea
+const roof = new THREE.Group();
+const roofBox = box(5, 2, 5, concrete); roofBox.position.y = 1; roof.add(roofBox);
+const antenna = box(.2, 7, .2, new THREE.MeshStandardMaterial({ color: 0x555555 })); antenna.position.y = 5.5; roof.add(antenna);
+const beacon = new THREE.Mesh(new THREE.SphereGeometry(.35), new THREE.MeshBasicMaterial({ color: 0xff3b30 }));
+beacon.position.y = 9; roof.add(beacon);
+roof.position.y = 1.2 + FLOORS * FLOOR_H + .2;
+building.add(roof);
+
+// Grúa
+const yellow = new THREE.MeshStandardMaterial({ color: 0xf2b632, roughness: .6 });
+const crane = new THREE.Group(); crane.position.set(W / 2 + 3.5, 0, -3); scene.add(crane);
+const mast = box(1, 1, 1, yellow); crane.add(mast);
+const jib = new THREE.Group(); crane.add(jib);
+const arm = box(22, .7, .7, yellow); arm.position.x = -6; jib.add(arm);
+const counter = box(2.5, 1.4, 1.4, concrete); counter.position.x = 4.5; jib.add(counter);
+const cabin = box(1.4, 1.2, 1.4, new THREE.MeshStandardMaterial({ color: 0xffffff })); cabin.position.set(.9, -.6, 0); jib.add(cabin);
+const cable = box(.06, 1, .06, new THREE.MeshStandardMaterial({ color: 0x222222 })); jib.add(cable);
+const load = box(3, .3, .6, concrete); jib.add(load);
+
+/* ================================================================
+   LA CÁMARA — fotogramas clave, como en un editor de vídeo
+   p = momento de la película (0..1), pos = dónde está, look = a dónde mira
+   ================================================================ */
+const shots = [
+  { p: 0.00, pos: [55, 45, 55],  look: [0, 0, 0] },
+  { p: 0.14, pos: [24, 12, 28],  look: [0, 0, 0] },
+  { p: 0.28, pos: [30, 14, 26],  look: [0, 5, 0] },
+  { p: 0.50, pos: [-32, 26, 30], look: [0, 16, 0] },
+  { p: 0.66, pos: [-42, 50, -38], look: [0, 26, 0] },
+  { p: 0.74, pos: [-58, 38, 22],  look: [0, 22, 0] },   // rodea el edificio en vez de atravesarlo
+  { p: 0.82, pos: [26, 22, 42],  look: [0, 24, 0] },
+  { p: 1.00, pos: [62, 30, 6],   look: [0, 24, 0] },
+].map(s => ({ p: s.p, pos: new THREE.Vector3(...s.pos), look: new THREE.Vector3(...s.look) }));
+
+const look = new THREE.Vector3();
+function placeCamera(p) {
+  let i = 0;
+  while (i < shots.length - 2 && p > shots[i + 1].p) i++;
+  const a = shots[i], b = shots[i + 1];
+  const t = ease(range(p, a.p, b.p));
+  camera.position.lerpVectors(a.pos, b.pos, t);
+  look.lerpVectors(a.look, b.look, t);
+  camera.lookAt(look);
+}
+
+/* ================================================================
+   EL CORAZÓN: una función que dibuja la escena para un instante p
+   No hay animaciones "que se disparan": todo es función del scroll,
+   por eso funciona igual hacia delante que hacia atrás.
+   ================================================================ */
+const skyTmp = new THREE.Color();
+function render(p, time) {
+  // --- Tramo 0.12–0.26: cimientos
+  const f = easeOut(range(p, .12, .26));
+  foundation.scale.y = Math.max(f, .001);
+  foundation.position.y = (1.2 * f) / 2 - (1 - f) * .6;
+
+  // --- Tramo 0.26–0.70: la estructura sube planta a planta
+  const built = range(p, .26, .70) * FLOORS;          // ej. 6.4 = 6 plantas y media
+  // --- Tramo 0.62–0.80: fachada de cristal
+  const clad = range(p, .62, .80) * FLOORS;
+  // --- Tramo 0.80–0.95: anochece
+  const night = range(p, .80, .95);
+
+  floors.forEach(({ g, cols, slab, glass }, i) => {
+    const t = clamp(built - i);                        // progreso de ESTA planta
+    g.visible = t > 0;
+    const tc = easeOut(clamp(t / .55));                // pilares: primera mitad
+    cols.scale.y = Math.max(tc, .001);
+    const ts = easeOut(clamp((t - .55) / .45));        // losa: segunda mitad, "baja" de la grúa
+    slab.visible = ts > 0;
+    slab.position.y = FLOOR_H + (1 - ts) * 4;
+    slab.scale.set(lerp(.7, 1, ts), 1, lerp(.7, 1, ts));
+
+    const tg = clamp(clad - i);
+    glass.visible = tg > 0;
+    glass.scale.y = Math.max(tg, .001);
+    glass.position.y = (FLOOR_H - .35) * tg / 2 + .17;
+    glass.material.opacity = .25 + .65 * tg;
+    glass.material.emissiveIntensity = night * 1.6;
+  });
+
+  const tr = easeOut(range(p, .78, .84));
+  roof.visible = tr > 0;
+  roof.scale.setScalar(Math.max(tr, .001));
+  beacon.visible = night > .3 && Math.sin(time * 4) > 0;
+
+  // --- Grúa: crece con el edificio, gira con el scroll y se desmonta al final
+  const topY = 1.2 + Math.min(built, FLOORS) * FLOOR_H;
+  const craneH = Math.max(12, topY + 8);
+  const arrive = ease(range(p, .06, .14));            // la grúa llega cuando empieza la obra
+  const leave = ease(range(p, .80, .88));             // y se va cuando termina
+  const away = Math.max(1 - arrive, leave);
+  crane.visible = away < 1;
+  crane.position.y = -away * (craneH + 2);
+  mast.scale.y = craneH; mast.position.y = craneH / 2;
+  jib.position.y = craneH + .35;
+  jib.rotation.y = p * Math.PI * 6;
+  const hookY = lerp(-craneH + 1, -(craneH - topY) + 2, (built % 1));
+  cable.scale.y = -hookY; cable.position.set(-12, hookY / 2, 0);
+  load.position.set(-12, hookY, 0);
+
+  // --- Cielo y luces: día → atardecer → noche
+  if (night < .5) skyTmp.lerpColors(SKY_DAY, SKY_DUSK, night * 2);
+  else skyTmp.lerpColors(SKY_DUSK, SKY_NIGHT, (night - .5) * 2);
+  scene.background.copy(skyTmp);
+  scene.fog.color.copy(skyTmp);
+  sun.intensity = lerp(2.4, .15, night);
+  sun.color.setHSL(lerp(.12, .07, night), lerp(0, .6, Math.min(night * 2, 1)), .9);
+  hemi.intensity = lerp(1.3, .35, night);
+  neighMats.forEach(m => m.emissiveIntensity = night * .9);
+
+  placeCamera(p);
+  renderer.render(scene, camera);
+}
+
+/* ================================================================
+   SCROLL → PROGRESO (con un poco de inercia "cinematográfica")
+   ================================================================ */
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let target = 0, current = 0;
+const readScroll = () => {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  target = max > 0 ? scrollY / max : 0;
+};
+addEventListener('scroll', readScroll, { passive: true });
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); readScroll();
+});
+readScroll(); current = target;
+
+// UI de la barra de tiempo
+const fill = document.querySelector('.fill'), tc = document.querySelector('.tc'), chap = document.querySelector('.chapter');
+const steps = [...document.querySelectorAll('.step')];
+const marks = document.querySelector('.marks');
+[.12, .26, .62, .80, .95].forEach(m => { const s = document.createElement('span'); s.style.left = m * 100 + '%'; marks.appendChild(s); });
+const DURATION = 120; // la "película" dura 2 minutos
+const fmt = p => {
+  const s = p * DURATION, fr = Math.floor((s % 1) * 24);
+  return [Math.floor(s / 60), Math.floor(s % 60), fr].map(n => String(n).padStart(2, '0')).join(':');
+};
+
+// Qué tarjeta de texto está activa
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { steps.forEach(s => s.classList.remove('active')); e.target.classList.add('active'); chap.textContent = e.target.dataset.chapter; }
+}), { rootMargin: '-45% 0px -45% 0px' });
+steps.forEach(s => io.observe(s));
+
+const clock = new THREE.Clock();
+(function loop() {
+  current = reduceMotion ? target : current + (target - current) * .08;
+  if (Math.abs(target - current) < 1e-4) current = target;
+  render(current, clock.getElapsedTime());
+  fill.style.width = current * 100 + '%';
+  tc.textContent = fmt(current);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

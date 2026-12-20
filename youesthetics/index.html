@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>You Esthetics · Luxury waxing studio in Salem, MA</title>
+<meta name="description" content="Brazilian and full body waxing, vajacials and ingrown hair care by Katy, licensed esthetician in Salem, MA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Jost:wght@300;400;500&family=Sacramento&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --concrete: #1e1f21;   /* the studio wall, after dark */
+    --neon:     #74f2f4;   /* the sign */
+    --scrubs:   #1b2552;   /* Katy's navy scrubs */
+    --cream:    #efe4da;   /* skin, towels, the bed */
+    --cocoa:    #8b5e4a;   /* her 🤎 sign-off */
+    --muted:    rgba(239,228,218,.68);
+    --line:     rgba(239,228,218,.16);
+    --display: "Italiana", "Didot", serif;
+    --body: "Jost", "Futura", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: auto; }
+  body { background: var(--concrete); color: var(--cream); font: 300 18px/1.6 var(--body); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--neon); outline-offset: 3px; }
+
+  html[lang="en"] .es, html[lang="es"] .en { display: none !important; }
+
+  /* ---------- header ---------- */
+  .top {
+    position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; align-items: center; gap: 22px;
+    padding: 18px clamp(18px, 4vw, 48px); transition: background .4s;
+  }
+  .top.solid { background: rgba(27,37,82,.86); backdrop-filter: blur(12px); }
+  .logo { font: 400 15px/1 var(--body); letter-spacing: .32em; text-decoration: none; margin-right: auto; }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 99px; overflow: hidden; }
+  .lang button { background: none; border: 0; color: var(--muted); font: 400 13px var(--body); padding: 7px 12px; cursor: pointer; }
+  .lang button[aria-pressed="true"] { background: var(--cream); color: var(--concrete); }
+  .btn {
+    display: inline-block; text-decoration: none; font: 400 15px/1 var(--body); padding: 13px 22px; border-radius: 99px;
+    border: 1px solid var(--neon); color: var(--neon); transition: background .25s, color .25s, box-shadow .25s;
+  }
+  .btn:hover, .btn:focus-visible { background: var(--neon); color: var(--concrete); box-shadow: 0 0 28px rgba(116,242,244,.45); }
+  .btn.solid { background: var(--neon); color: var(--concrete); }
+  .btn.quiet { border-color: var(--line); color: var(--cream); }
+  .btn.quiet:hover { background: var(--cream); color: var(--concrete); box-shadow: none; }
+
+  /* ---------- 3D stage ---------- */
+  #stage { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; }
+  .grain { position: fixed; inset: 0; pointer-events: none; z-index: 1;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55)); }
+
+  /* ---------- story ---------- */
+  #story { position: relative; z-index: 2; }
+  .beat { min-height: 125vh; display: flex; align-items: center; padding: 0 clamp(18px, 6vw, 90px); }
+  .beat.right { justify-content: flex-end; }
+  .beat.hero { min-height: 160vh; align-items: flex-end; padding-bottom: 22vh; justify-content: center; text-align: center; }
+  .beat.finale { min-height: 150vh; justify-content: center; text-align: center; }
+
+  .panel {
+    max-width: 30rem; padding: 34px 36px 32px; border-radius: 22px 22px 22px 4px;
+    background: rgba(20,21,23,.62); backdrop-filter: blur(16px); border: 1px solid var(--line);
+  }
+  .beat.right .panel { border-radius: 22px 22px 4px 22px; }
+  .hero .panel, .finale .panel { background: none; border: 0; backdrop-filter: none; max-width: 44rem; padding: 0; }
+  .beat.finale { align-items: flex-end; padding-bottom: 16vh; }
+  .finale .panel { padding: 40px 48px; background: radial-gradient(ellipse at center, rgba(12,13,15,.78), rgba(12,13,15,0) 70%); }
+  .finale h1 { font-size: clamp(40px, 5.2vw, 76px); }
+
+  h1, h2 { font-family: var(--display); font-weight: 400; letter-spacing: .01em; }
+  h1 { font-size: clamp(46px, 7.4vw, 104px); line-height: .98; text-shadow: 0 4px 40px rgba(0,0,0,.6); }
+  h2 { font-size: clamp(34px, 4vw, 50px); line-height: 1.04; margin-bottom: 16px; }
+  .lede { font-size: 20px; color: var(--muted); max-width: 34rem; margin: 22px auto 0; text-shadow: 0 2px 18px rgba(0,0,0,.7); }
+  .where { font-size: 15px; color: var(--neon); margin-bottom: 18px; }
+  .panel p + p { margin-top: 12px; }
+  .panel p { color: var(--muted); }
+  .sign { font-family: "Sacramento", cursive; font-size: 34px; color: var(--cream); margin-top: 14px; line-height: 1; }
+
+  .prices { list-style: none; margin-top: 20px; border-top: 1px solid var(--line); }
+  .prices li { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .prices b { font-weight: 400; color: var(--cream); }
+  .prices .amt { font-family: var(--display); font-size: 26px; line-height: 1; color: var(--cream); align-self: center; grid-row: span 2; }
+  .prices small { font-size: 14px; color: var(--muted); }
+  .note { font-size: 15px; margin-top: 14px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+  .finale .actions { justify-content: center; }
+  blockquote { font-family: var(--display); font-size: clamp(24px, 2.6vw, 32px); line-height: 1.25; margin: 28px auto 0; max-width: 32rem; }
+  blockquote cite { display: block; font: 300 15px var(--body); color: var(--muted); margin-top: 10px; font-style: normal; }
+
+  .cue { margin-top: 34px; font-size: 14px; color: var(--muted); display: inline-flex; flex-direction: column; align-items: center; gap: 10px; }
+  .cue i { width: 1px; height: 46px; background: linear-gradient(var(--neon), transparent); animation: drip 2.2s ease-in-out infinite; transform-origin: top; }
+  @keyframes drip { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+
+  /* chapter rail */
+  .rail { position: fixed; right: clamp(12px, 2vw, 28px); top: 50%; transform: translateY(-50%); z-index: 9; list-style: none; display: grid; gap: 14px; transition: opacity .4s; }
+  .rail.gone { opacity: 0; pointer-events: none; }
+  .rail button { display: flex; align-items: center; gap: 10px; flex-direction: row-reverse; background: none; border: 0; cursor: pointer; color: var(--muted); font: 400 13px var(--body); }
+  .rail button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--muted); transition: all .3s; }
+  .rail span { opacity: 0; transform: translateX(6px); transition: all .3s; white-space: nowrap; }
+  .rail button:hover span, .rail button:focus-visible span, .rail button[aria-current="true"] span { opacity: 1; transform: none; }
+  .rail button[aria-current="true"] { color: var(--cream); }
+  .rail button[aria-current="true"]::before { background: var(--neon); border-color: var(--neon); box-shadow: 0 0 12px var(--neon); }
+
+  /* ---------- menu ---------- */
+  .after { position: relative; z-index: 3; background: var(--scrubs); }
+  .after::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 40vh; background: linear-gradient(transparent, var(--scrubs)); pointer-events: none; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: clamp(70px, 10vw, 130px) clamp(18px, 5vw, 48px); }
+  .menu-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 38px; }
+  .menu-head h2 { font-size: clamp(44px, 6vw, 76px); margin: 0; }
+  .menu-head p { color: var(--muted); max-width: 26rem; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 40px; }
+  .filters button { background: none; border: 1px solid var(--line); color: var(--cream); font: 400 15px var(--body); padding: 9px 16px; border-radius: 99px; cursor: pointer; }
+  .filters button[aria-pressed="true"] { background: var(--cream); color: var(--scrubs); border-color: var(--cream); }
+
+  .menu { columns: 2 440px; column-gap: 64px; }
+  .group { break-inside: avoid; margin-bottom: 44px; }
+  .group h3 { font: 400 28px/1.1 var(--display); color: var(--neon); margin-bottom: 8px; }
+  .item { display: grid; grid-template-columns: 1fr auto; column-gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+  .item .name { font-weight: 400; display: flex; gap: 10px; align-items: baseline; }
+  .item .name::after { content: ""; flex: 1; border-bottom: 1px dotted var(--line); transform: translateY(-4px); }
+  .item .amt { font: 400 24px/1 var(--display); }
+  .item small { grid-column: 1 / -1; color: var(--muted); font-size: 15px; line-height: 1.5; margin-top: 4px; max-width: 34rem; }
+  .item small em { font-style: normal; color: var(--cream); opacity: .8; }
+  .item:hover .name, .item:focus-visible .name { color: var(--neon); }
+
+  .visit { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(32px, 6vw, 90px); border-top: 1px solid var(--line); }
+  .visit h2 { font-size: clamp(40px, 5vw, 64px); }
+  .visit address { font-style: normal; font-size: 22px; line-height: 1.4; margin: 8px 0 18px; }
+  .visit p { color: var(--muted); }
+  .rules { list-style: none; display: grid; gap: 18px; }
+  .rules li { padding-left: 22px; position: relative; color: var(--muted); }
+  .rules li::before { content: ""; position: absolute; left: 0; top: .7em; width: 9px; height: 9px; border-radius: 50%; background: var(--cocoa); }
+  .rules b { color: var(--cream); font-weight: 400; display: block; }
+  footer { border-top: 1px solid var(--line); padding: 26px clamp(18px, 5vw, 48px); display: flex; flex-wrap: wrap; gap: 18px; justify-content: space-between; font-size: 14px; color: var(--muted); }
+
+  @media (max-width: 760px) {
+    body { font-size: 17px; }
+    .top .btn { display: none; }
+    .beat, .beat.right { align-items: flex-end; justify-content: center; padding-bottom: 12vh; }
+    .panel { padding: 26px 24px; background: rgba(20,21,23,.78); }
+    .rail { display: none; }
+    .visit { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { .cue i { animation: none; } }
+</style>
+<script type="importmap">
+  { "imports": {
+      "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+  } }
+</script>
+</head>
+<body>
+
+<header class="top" id="top">
+  <a class="logo" href="#story">YOU ESTHETICS</a>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+    <button type="button" data-set-lang="es" aria-pressed="false">ES</button>
+  </div>
+  <a class="btn" href="https://youesthetics.glossgenius.com/services"><span class="en">Book now</span><span class="es">Reservar</span></a>
+</header>
+
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="grain"></div>
+
+<ul class="rail" id="rail" aria-label="Chapters"></ul>
+
+<main id="story">
+  <section class="beat hero" data-title-en="The studio" data-title-es="El estudio">
+    <div class="panel">
+      <p class="where"><span class="en">Luxury body waxing in Salem, Massachusetts</span><span class="es">Depilación con cera de lujo en Salem, Massachusetts</span></p>
+      <h1><span class="en">Where it’s all about you</span><span class="es">Donde todo se trata de ti</span></h1>
+      <p class="lede">
+        <span class="en">Brazilian and full body waxing, vajacials and ingrown hair care, in a safe, inclusive, judgment-free space.</span>
+        <span class="es">Depilación brasileña y corporal, vajacials y cuidado de vellos encarnados, en un espacio seguro, inclusivo y sin juicios.</span>
+      </p>
+      <div class="cue"><span class="en">Scroll to step inside</span><span class="es">Baja para entrar</span><i></i></div>
+    </div>
+  </section>
+
+  <section class="beat" data-title-en="Meet Katy" data-title-es="Conoce a Katy">
+    <div class="panel">
+      <h2><span class="en">Hi, I’m Katy</span><span class="es">Hola, soy Katy</span></h2>
+      <p class="en">I’m a licensed esthetician and the founder of You Esthetics. My passion goes beyond hair removal: through continued education and advanced training, I help you get healthier skin and the right aftercare.</p>
+      <p class="es">Soy esteticista certificada y fundadora de You Esthetics. Mi pasión va más allá de la depilación: con formación continua y avanzada te ayudo a tener una piel más sana y los cuidados correctos después de cada cita.</p>
+      <p class="en">Whether you’re new to waxing or on your tenth visit, this hour is yours.</p>
+      <p class="es">Tanto si es tu primera vez como si ya vienes a menudo, esta hora es tuya.</p>
+      <p class="sign"><span class="en">With love, Katy</span><span class="es">Con cariño, Katy</span> 🤎</p>
+    </div>
+  </section>
+
+  <section class="beat right" data-title-en="Consultation" data-title-es="Consulta">
+    <div class="panel">
+      <h2><span class="en">It starts with a conversation</span><span class="es">Todo empieza con una conversación</span></h2>
+      <p class="en">We go over your skin history, sensitivities and any worries, and do a small patch test when it makes sense. Ask me everything while the wax warms up.</p>
+      <p class="es">Repasamos tu historial de piel, sensibilidades y dudas, y hacemos una pequeña prueba de parche cuando conviene. Pregúntame todo mientras se calienta la cera.</p>
+      <ul class="prices">
+        <li><b><span class="en">Wax consultation + patch test</span><span class="es">Consulta + prueba de parche</span></b><span class="amt">$30</span><small>60 min</small></li>
+      </ul>
+      <p class="note"><span class="en">$10 goes toward your next wax when you book within 30 days. Leave 24–48 hours between a patch test and your wax.</span><span class="es">$10 se descuentan de tu siguiente depilación si reservas en 30 días. Deja 24–48 horas entre la prueba de parche y tu cita.</span></p>
+    </div>
+  </section>
+
+  <section class="beat" data-title-en="Brazilian" data-title-es="Brasileña">
+    <div class="panel">
+      <h2>The Signature Brazilian</h2>
+      <p class="en">Your first visit includes extra time for a skin assessment, waxing education and aftercare made for you. After that, stay on a 4–6 week rhythm and it only gets easier.</p>
+      <p class="es">Tu primera visita incluye tiempo extra para evaluar tu piel, explicarte el proceso y darte cuidados a tu medida. Después, cada 4–6 semanas, y cada vez es más fácil.</p>
+      <ul class="prices">
+        <li><b><span class="en">First visit</span><span class="es">Primera visita</span></b><span class="amt">$75</span><small>60 min</small></li>
+        <li><b>Returning Bestie</b><span class="amt">$75</span><small><span class="en">30 min · every 4–6 weeks</span><span class="es">30 min · cada 4–6 semanas</span></small></li>
+        <li><b><span class="en">6+ weeks of growth</span><span class="es">Más de 6 semanas de crecimiento</span></b><span class="amt">$85</span><small>40 min</small></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="beat right" data-title-en="Vajacial" data-title-es="Vajacial">
+    <div class="panel">
+      <h2><span class="en">Then, cool it down</span><span class="es">Y después, frescor</span></h2>
+      <p class="en">A vajacial cleans deeply, calms the skin with masks and helps prevent ingrowns. Chilled ice globes finish it off.</p>
+      <p class="es">Un vajacial limpia a fondo, calma la piel con mascarillas y ayuda a prevenir vellos encarnados. Se termina con globos de hielo bien fríos.</p>
+      <ul class="prices">
+        <li><b>Full vajacial</b><span class="amt">$40</span><small><span class="en">25 min · front and bikini area</span><span class="es">25 min · zona frontal y bikini</span></small></li>
+        <li><b>Bikini vajacial</b><span class="amt">$25</span><small><span class="en">20 min · bikini area only</span><span class="es">20 min · solo zona bikini</span></small></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="beat finale" data-title-en="Book" data-title-es="Reservar">
+    <div class="panel">
+      <h1><span class="en">Comfortable, confident, cared for</span><span class="es">Cómoda, con confianza y bien cuidada</span></h1>
+      <blockquote>“She makes me feel super comfortable during my appointments!”<cite><span class="en">Cecilia A., client</span><span class="es">Cecilia A., clienta</span></cite></blockquote>
+      <div class="actions">
+        <a class="btn solid" href="https://youesthetics.glossgenius.com/services"><span class="en">Book your visit</span><span class="es">Reserva tu cita</span></a>
+        <a class="btn quiet" href="#menu"><span class="en">See every service</span><span class="es">Ver todos los servicios</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="after">
+  <section class="wrap" id="menu" aria-labelledby="menu-title">
+    <div class="menu-head">
+      <h2 id="menu-title"><span class="en">The menu</span><span class="es">Servicios</span></h2>
+      <p><span class="en">Prices and times per visit. Tap any service to book it.</span><span class="es">Precio y duración por cita. Toca un servicio para reservarlo.</span></p>
+    </div>
+    <div class="filters" id="filters" role="group" aria-label="Filter services"></div>
+    <div class="menu" id="menuList"></div>
+  </section>
+
+  <section class="wrap visit" aria-labelledby="visit-title">
+    <div>
+      <h2 id="visit-title"><span class="en">Visit the studio</span><span class="es">Visita el estudio</span></h2>
+      <address><a href="https://www.google.com/maps/search/?api=1&query=400%20Highland%20Ave%2C%20Salem%2C%20MA%2C%2001970">400 Highland Ave<br>Salem, MA 01970</a></address>
+      <p><span class="en">Hours change every week and are updated on Saturdays, so the live calendar is the best place to find a time.</span><span class="es">El horario cambia cada semana y se actualiza los sábados, así que el calendario de reservas es el mejor sitio para ver huecos.</span></p>
+      <div class="actions">
+        <a class="btn solid" href="https://youesthetics.glossgenius.com/services"><span class="en">See open times</span><span class="es">Ver horarios libres</span></a>
+        <a class="btn quiet" href="https://www.instagram.com/youestheticss">Instagram</a>
+      </div>
+    </div>
+    <ul class="rules">
+      <li><b><span class="en">Need to change plans?</span><span class="es">¿Necesitas cambiar tu cita?</span></b><span class="en">Cancel or reschedule at least 48 hours ahead.</span><span class="es">Cancela o cambia con al menos 48 horas de antelación.</span></li>
+      <li><b><span class="en">Come on time</span><span class="es">Llega a tu hora</span></b><span class="en">There’s a short grace period. Arriving later may shorten your appointment.</span><span class="es">Hay un breve margen de cortesía. Si llegas más tarde, la cita puede acortarse.</span></li>
+      <li><b><span class="en">Tell me what’s changed</span><span class="es">Cuéntame si algo cambió</span></b><span class="en">New medication (antibiotics, Accutane, Retin-A), pregnancy, recent peels, laser or surgery.</span><span class="es">Medicación nueva (antibióticos, Accutane, Retin-A), embarazo, peelings, láser o cirugías recientes.</span></li>
+      <li><b><span class="en">Prep the day before</span><span class="es">Prepárate el día antes</span></b><span class="en">Follow your pre-wax instructions for the 24–48 hours before your visit.</span><span class="es">Sigue las indicaciones previas durante las 24–48 horas antes de tu cita.</span></li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>You Esthetics · Salem, MA</span>
+    <a href="#story"><span class="en">Back to the top</span><span class="es">Volver arriba</span></a>
+  </footer>
+</div>
+
+<script>
+/* ---------- language ---------- */
+(function () {
+  let saved = null;
+  try { saved = localStorage.getItem('ye-lang'); } catch (e) {}
+  const browserEs = (navigator.language || '').toLowerCase().startsWith('es');
+  const start = saved || (browserEs ? 'es' : 'en');
+  window.setLang = l => {
+    document.documentElement.lang = l;
+    document.querySelectorAll('[data-set-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.setLang === l));
+    try { localStorage.setItem('ye-lang', l); } catch (e) {}
+    document.dispatchEvent(new CustomEvent('langchange'));
+  };
+  document.querySelectorAll('[data-set-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.setLang)));
+  setLang(start);
+})();
+
+/* ---------- full service menu ---------- */
+const BOOK = 'https://youesthetics.glossgenius.com/services';
+const GROUPS = {
+  start:     { en: 'Start here', es: 'Para empezar' },
+  brazilian: { en: 'Brazilian & bikini', es: 'Brasileña y bikini' },
+  vajacial:  { en: 'Vajacials', es: 'Vajacials' },
+  bundles:   { en: 'Bundles', es: 'Paquetes' },
+  body:      { en: 'Body', es: 'Cuerpo' },
+  face:      { en: 'Face', es: 'Rostro' },
+};
+const SERVICES = [
+  ['start', 'Wax consultation + patch test', 30, 60, 'Skin history, questions and a small patch test. $10 credited toward your next wax within 30 days.', 'Historial de piel, dudas y prueba de parche. $10 de crédito para tu próxima depilación en 30 días.'],
+  ['brazilian', 'The Signature Brazilian · new client', 75, 60, 'First visit, with extra time for a skin assessment, education and aftercare.', 'Primera visita, con tiempo extra para evaluar tu piel, explicarte todo y los cuidados posteriores.'],
+  ['brazilian', 'Returning Bestie Brazilian', 75, 30, 'For returning clients keeping a 4–6 week routine.', 'Para clientas que vuelven cada 4–6 semanas.'],
+  ['brazilian', 'Brazilian wax · 6+ weeks of growth', 85, 40, 'More growth needs more time, product and care.', 'Más crecimiento necesita más tiempo, producto y cuidado.'],
+  ['brazilian', 'Bikini wax', 40, 15, 'Hair outside the panty line, for a clean, natural finish.', 'Vello fuera de la línea del bikini, con un acabado limpio y natural.'],
+  ['vajacial', 'Full vajacial', 40, 25, 'Front and bikini area, calming care and ice globes.', 'Zona frontal y bikini, cuidado calmante y globos de hielo.'],
+  ['vajacial', 'Bikini vajacial', 25, 20, 'Bikini area only: deep cleanse, calming mask, help with ingrowns.', 'Solo zona bikini: limpieza profunda, mascarilla calmante, ayuda con encarnados.'],
+  ['bundles', 'The Smooth Confidence Bundle', 95, 50, 'Brazilian + underarms.', 'Brasileña + axilas.'],
+  ['bundles', 'The Signature Full Upper Body Experience', 170, 85, 'Full chest, full back and stomach, with calming aftercare.', 'Pecho, espalda completa y abdomen, con cuidado calmante.'],
+  ['bundles', 'Vacation package', 170, 135, 'Full legs, underarms and Brazilian before your trip.', 'Piernas completas, axilas y brasileña antes de tu viaje.'],
+  ['body', 'Underarm wax', 30, 20],
+  ['body', 'Full leg', 85, 50, 'Upper thighs to toes.', 'De los muslos a los dedos de los pies.'],
+  ['body', 'Half leg', 55, 25, 'Upper or lower leg.', 'Parte superior o inferior de la pierna.'],
+  ['body', 'Full arm', 55, 40, 'Whole arm, hands and fingers. Shoulders not included.', 'Brazo entero, manos y dedos. Sin hombros.'],
+  ['body', 'Half arm', 40, 25, 'Upper or lower arm.', 'Brazo superior o inferior.'],
+  ['body', 'Full back wax', 85, 40],
+  ['body', 'Full chest', 65, 40, 'From the collarbone down across the chest.', 'Desde la clavícula por todo el pecho.'],
+  ['body', 'Shoulder', 30, 20, 'Base of the neck to the tops of the arms.', 'De la base del cuello a la parte alta de los brazos.'],
+  ['body', 'Full stomach / belly', 30, 15],
+  ['body', 'Stomach strip', 15, 15],
+  ['body', 'Full butt', 40, 25, 'Not including the lower back.', 'Sin incluir la zona lumbar.'],
+  ['body', 'Butt strip', 20, 20],
+  ['body', 'Hands / fingers', 10, 10],
+  ['body', 'Toes', 10, 15],
+  ['face', 'Full face', 55, 40, 'Includes a test strip 24 hours before, to keep your skin safe.', 'Incluye una tira de prueba 24 horas antes, para cuidar tu piel.'],
+  ['face', 'Upper lip', 20, 20],
+  ['face', 'Chin', 25, 20],
+  ['face', 'Sideburn', 20, 25],
+];
+let activeGroup = 'all';
+function renderMenu() {
+  const L = document.documentElement.lang;
+  const filters = document.getElementById('filters');
+  filters.innerHTML = [['all', { en: 'Everything', es: 'Todo' }], ...Object.entries(GROUPS)]
+    .map(([k, g]) => `<button type="button" data-g="${k}" aria-pressed="${k === activeGroup}">${g[L]}</button>`).join('');
+  filters.querySelectorAll('button').forEach(b => b.onclick = () => { activeGroup = b.dataset.g; renderMenu(); });
+  document.getElementById('menuList').innerHTML = Object.entries(GROUPS)
+    .filter(([k]) => activeGroup === 'all' || activeGroup === k)
+    .map(([k, g]) => `<div class="group"><h3>${g[L]}</h3>${SERVICES.filter(s => s[0] === k).map(([, name, price, min, en, es]) =>
+      `<a class="item" href="${BOOK}"><span class="name">${name}</span><span class="amt">$${price}</span><small><em>${min} min</em>${(L === 'es' ? es : en) ? ' · ' + (L === 'es' ? es : en) : ''}</small></a>`).join('')}</div>`).join('');
+}
+renderMenu();
+document.addEventListener('langchange', renderMenu);
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* =================================================================
+   Scroll is the playhead. Everything below is a function of p (0..1).
+   ================================================================= */
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const range = (p, a, b) => clamp((p - a) / (b - a));
+const ease = t => t * t * (3 - 2 * t);
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const lerp = (a, b, t) => a + (b - a) * t;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const small = matchMedia('(max-width: 760px)').matches;
+
+const canvas = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0c0d0f);
+scene.fog = new THREE.Fog(0x0c0d0f, 12, 30);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.03;
+
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.05, 100);
+
+const M = (geo, mat, cast = true) => { const m = new THREE.Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = true; return m; };
+const std = (color, roughness = .8, metalness = 0, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
+
+/* ---------- procedural textures ---------- */
+function canvasTex(w, h, draw, repeat = [1, 1]) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat);
+  t.anisotropy = 4;
+  return t;
+}
+const concrete = canvasTex(512, 512, (g, w, h) => {
+  g.fillStyle = '#7a7975'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 26; i++) {
+    const x = Math.random() * w, y = Math.random() * h, r = 40 + Math.random() * 140;
+    const grd = g.createRadialGradient(x, y, 0, x, y, r);
+    const v = Math.random() < .5 ? '0,0,0' : '255,255,255';
+    grd.addColorStop(0, `rgba(${v},${.05 + Math.random() * .07})`); grd.addColorStop(1, `rgba(${v},0)`);
+    g.fillStyle = grd; g.fillRect(0, 0, w, h);
+  }
+  for (let i = 0; i < 26000; i++) {
+    const s = Math.random() * 255 | 0;
+    g.fillStyle = `rgba(${s},${s},${s},${Math.random() * .08})`;
+    g.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5);
+  }
+}, [3, 1.5]);
+const wood = canvasTex(512, 512, (g, w, h) => {
+  g.fillStyle = '#4a3a31'; g.fillRect(0, 0, w, h);
+  for (let x = 0; x < w; x += 64) {
+    g.fillStyle = `hsl(22,${18 + Math.random() * 10}%,${22 + Math.random() * 8}%)`; g.fillRect(x, 0, 64, h);
+    for (let k = 0; k < 40; k++) { g.strokeStyle = `rgba(0,0,0,${Math.random() * .12})`; g.beginPath(); const gx = x + Math.random() * 64; g.moveTo(gx, 0); g.bezierCurveTo(gx + 6, h * .3, gx - 6, h * .6, gx + 3, h); g.stroke(); }
+    g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(x, 0, 2, h);
+  }
+}, [4, 4]);
+const softDot = canvasTex(64, 64, (g) => {
+  const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grd.addColorStop(0, 'rgba(255,255,255,1)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
+});
+
+/* ---------- the room ---------- */
+const floor = M(new THREE.PlaneGeometry(14, 12), std(0xffffff, .62, 0, { map: wood }), false);
+floor.rotation.x = -Math.PI / 2; floor.position.z = 1; scene.add(floor);
+const wallMat = std(0xffffff, .95, 0, { map: concrete });
+const back = M(new THREE.PlaneGeometry(14, 7), wallMat, false); back.position.set(0, 3.5, -4); scene.add(back);
+const left = M(new THREE.PlaneGeometry(12, 7), wallMat, false); left.rotation.y = Math.PI / 2; left.position.set(-6, 3.5, 1); scene.add(left);
+const right = M(new THREE.PlaneGeometry(12, 7), wallMat, false); right.rotation.y = -Math.PI / 2; right.position.set(6, 3.5, 1); scene.add(right);
+const rug = M(new THREE.CircleGeometry(2.3, 64), std(0xd9cec3, 1), false); rug.rotation.x = -Math.PI / 2; rug.position.set(1.3, .006, -1.0); scene.add(rug);
+
+/* ---------- the neon sign: drawn on a canvas, re-drawn as you scroll ---------- */
+const NW = 1400, NH = 640;
+const neonCanvas = document.createElement('canvas'); neonCanvas.width = NW; neonCanvas.height = NH;
+const nc = neonCanvas.getContext('2d');
+const neonTex = new THREE.CanvasTexture(neonCanvas); neonTex.colorSpace = THREE.SRGBColorSpace;
+const neon = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 5.4 * NH / NW),
+  new THREE.MeshBasicMaterial({ map: neonTex, transparent: true, toneMapped: false, depthWrite: false, blending: THREE.AdditiveBlending }));
+neon.position.set(0, 3.75, -3.97); scene.add(neon);
+let fontsReady = false;
+document.fonts.load('330px "Sacramento"').then(() => document.fonts.load('400 80px "Jost"')).then(() => { fontsReady = true; lastNeonKey = ''; });
+
+function glow(text, x, y, strength) {
+  nc.globalAlpha = strength;
+  nc.shadowColor = 'rgba(70,236,255,1)';
+  nc.fillStyle = '#7ef4ff'; nc.strokeStyle = '#7ef4ff'; nc.lineWidth = 3;
+  nc.shadowBlur = 70; nc.fillText(text, x, y); nc.strokeText(text, x, y);
+  nc.shadowBlur = 26; nc.fillText(text, x, y);
+  nc.shadowBlur = 6; nc.fillStyle = '#f0ffff'; nc.fillText(text, x, y);
+  nc.shadowBlur = 0; nc.globalAlpha = 1;
+}
+let lastNeonKey = '';
+function drawNeon(youP, estP, hum) {
+  const flickerKey = estP > 0 && estP < 1 ? Math.random().toFixed(1) : '';
+  const key = `${youP.toFixed(3)}|${estP.toFixed(3)}|${hum.toFixed(2)}|${flickerKey}|${fontsReady}`;
+  if (key === lastNeonKey) return; lastNeonKey = key;
+  nc.clearRect(0, 0, NW, NH);
+  // "You" — written left to right, like a hand drawing the tube
+  nc.font = '340px "Sacramento"'; nc.textAlign = 'center'; nc.textBaseline = 'alphabetic';
+  const yx = NW / 2 - 70, yy = 360;
+  nc.fillStyle = 'rgba(170,220,230,.09)'; nc.fillText('You', yx, yy);
+  if (youP > 0) {
+    const w = nc.measureText('You').width + 140;
+    nc.save(); nc.beginPath(); nc.rect(yx - w / 2, 0, w * youP, NH); nc.clip();
+    glow('You', yx, yy, hum); nc.restore();
+  }
+  // "ESTHETICS" — each letter stutters on, like real neon
+  nc.font = '400 84px "Jost"'; nc.textAlign = 'left';
+  const word = 'ESTHETICS', gap = 30;
+  const widths = [...word].map(ch => nc.measureText(ch).width);
+  let x = NW / 2 - (widths.reduce((a, b) => a + b, 0) + gap * (word.length - 1)) / 2 + 250;
+  [...word].forEach((ch, i) => {
+    nc.fillStyle = 'rgba(170,220,230,.09)'; nc.fillText(ch, x, 545);
+    const lit = clamp(estP * word.length - i);
+    const on = lit >= 1 || (lit > 0 && Math.random() < lit);
+    if (on) glow(ch, x, 545, hum);
+    x += widths[i] + gap;
+  });
+  neonTex.needsUpdate = true;
+}
+const neonLight = new THREE.PointLight(0x4ff0ff, 0, 11, 1.4); neonLight.position.set(0, 3.6, -3.3); scene.add(neonLight);
+
+/* ---------- treatment bed ---------- */
+const bed = new THREE.Group(); bed.position.set(1.3, 0, -1.3); scene.add(bed);
+const leather = std(0xf1eee9, .42);
+const base = M(new RoundedBoxGeometry(3.1, .6, .82, 4, .06), std(0xd8d3cc, .5)); base.position.y = .32; bed.add(base);
+const plinth = M(new THREE.BoxGeometry(2.9, .06, .7), std(0x2b2b2d, .5)); plinth.position.y = .03; bed.add(plinth);
+const pad = M(new RoundedBoxGeometry(3.4, .2, 1.0, 5, .09), leather); pad.position.y = .72; bed.add(pad);
+const head = M(new RoundedBoxGeometry(1.0, .18, 1.0, 5, .08), leather); head.position.set(-1.58, .86, 0); head.rotation.z = -.28; bed.add(head);
+// paper sheet that rolls out across the bed
+const roll = M(new THREE.CylinderGeometry(.09, .09, .92, 32), std(0xffffff, .9)); roll.rotation.x = Math.PI / 2; roll.position.set(1.78, .76, 0); bed.add(roll);
+const sheetPivot = new THREE.Group(); sheetPivot.position.set(1.72, .83, 0); bed.add(sheetPivot);
+const sheet = M(new THREE.BoxGeometry(2.55, .012, .88), std(0xffffff, .95), false); sheet.position.x = -1.275; sheetPivot.add(sheet);
+const towels = new THREE.Group(); towels.position.set(1.2, .84, 0); bed.add(towels);
+[[0x8b5e4a, 0], [0xefe4da, .09]].forEach(([c, y]) => { const t = M(new RoundedBoxGeometry(.55, .09, .4, 3, .04), std(c, 1)); t.position.y = y + .05; towels.add(t); });
+
+/* ---------- wax station ---------- */
+const cart = new THREE.Group(); cart.position.set(-2.6, 0, -1.6); scene.add(cart);
+const white = std(0xf4f2ef, .35);
+const chrome = std(0xdddddd, .22, 1);
+const top = M(new RoundedBoxGeometry(1.2, .05, .62, 3, .02), white); top.position.y = .95; cart.add(top);
+const shelf = M(new RoundedBoxGeometry(1.2, .04, .62, 3, .02), white); shelf.position.y = .42; cart.add(shelf);
+for (const [x, z] of [[-.56, -.27], [.56, -.27], [-.56, .27], [.56, .27]]) {
+  const leg = M(new THREE.CylinderGeometry(.018, .018, .92, 12), chrome); leg.position.set(x, .48, z); cart.add(leg);
+  const wheel = M(new THREE.SphereGeometry(.035, 12, 8), std(0x222222, .6)); wheel.position.set(x, .035, z); cart.add(wheel);
+}
+[0xefe4da, 0x8b5e4a, 0xefe4da].forEach((c, i) => { const t = M(new RoundedBoxGeometry(.5, .08, .36, 3, .035), std(c, 1)); t.position.set(-.25, .49 + i * .085, 0); cart.add(t); });
+
+const warmer = new THREE.Group(); warmer.position.set(-.25, .975, 0); cart.add(warmer);
+const wBase = M(new THREE.CylinderGeometry(.3, .33, .12, 48), std(0x2a2a2d, .35, .3)); wBase.position.y = .06; warmer.add(wBase);
+const knob = M(new THREE.CylinderGeometry(.03, .03, .03, 16), chrome); knob.rotation.x = Math.PI / 2; knob.position.set(0, .06, .33); warmer.add(knob);
+const potWall = M(new THREE.CylinderGeometry(.27, .25, .34, 48, 1, true), std(0xd4d4d4, .25, .95, { side: THREE.DoubleSide })); potWall.position.y = .29; warmer.add(potWall);
+const potRim = M(new THREE.TorusGeometry(.27, .012, 8, 48), chrome); potRim.rotation.x = Math.PI / 2; potRim.position.y = .46; warmer.add(potRim);
+const WAX_SOLID = new THREE.Color(0xf2c6bf), WAX_MELT = new THREE.Color(0xd99a4e);
+const waxMat = new THREE.MeshPhysicalMaterial({ color: WAX_SOLID.clone(), roughness: .6, clearcoat: 0, clearcoatRoughness: .1 });
+const wax = M(new THREE.CylinderGeometry(.245, .245, 1, 48), waxMat, false); warmer.add(wax);
+// hard-wax beads that melt away
+const BEADS = 70, beadMat = std(0xf2c6bf, .45);
+const beads = new THREE.InstancedMesh(new THREE.SphereGeometry(.034, 10, 8), beadMat, BEADS);
+const beadPos = []; const dummy = new THREE.Object3D();
+for (let i = 0; i < BEADS; i++) { const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * .2; beadPos.push([Math.cos(a) * r, .16 + Math.random() * .2, Math.sin(a) * r]); }
+beads.castShadow = true; warmer.add(beads);
+// spatula + the drip it pulls up
+const spatula = new THREE.Group(); warmer.add(spatula);
+const stick = M(new THREE.BoxGeometry(.07, .78, .012), std(0xd8b78a, .8)); stick.position.y = .39; spatula.add(stick);
+const dripMat = new THREE.MeshPhysicalMaterial({ color: WAX_MELT, roughness: .15, clearcoat: 1 });
+const drip = M(new THREE.CapsuleGeometry(.022, 1, 6, 12), dripMat, false); spatula.add(drip);
+const blob = M(new THREE.SphereGeometry(.045, 16, 12), dripMat, false); blob.scale.set(1.3, .8, .5); spatula.add(blob);
+// steam
+const steam = [];
+for (let i = 0; i < 14; i++) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDot, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }));
+  s.userData.o = Math.random(); s.userData.x = (Math.random() - .5) * .25; warmer.add(s); steam.push(s);
+}
+
+/* ---------- ice globes ---------- */
+const tray = M(new RoundedBoxGeometry(.48, .03, .34, 3, .012), std(0x8b5e4a, .5)); tray.position.set(.32, .99, 0); cart.add(tray);
+const iceMat = new THREE.MeshPhysicalMaterial({ color: 0xdff6ff, transmission: 1, thickness: .35, roughness: .04, ior: 1.45, attenuationColor: new THREE.Color(0x9fdcff), attenuationDistance: .8 });
+const globes = [];
+for (const [x, z, ry] of [[.22, -.05, .35], [.42, .06, -.25]]) {
+  const g = new THREE.Group(); g.position.set(x, 1.1, z); g.rotation.y = ry; cart.add(g);
+  const ball = M(new THREE.SphereGeometry(.085, 32, 24), iceMat); g.add(ball);
+  const wand = M(new THREE.CylinderGeometry(.018, .024, .26, 20), iceMat); wand.rotation.x = Math.PI / 2 - .2; wand.position.set(0, .02, .16); g.add(wand);
+  globes.push(g);
+}
+const iceLight = new THREE.PointLight(0xa8e4ff, 0, 3, 1.5); iceLight.position.set(-2.2, 1.6, -1.0); scene.add(iceLight);
+const FROST = 220, frostGeo = new THREE.BufferGeometry(), frostArr = new Float32Array(FROST * 3);
+for (let i = 0; i < FROST; i++) { frostArr[i * 3] = -2.28 + (Math.random() - .5) * .9; frostArr[i * 3 + 1] = 1.0 + Math.random() * .8; frostArr[i * 3 + 2] = -1.6 + (Math.random() - .5) * .7; }
+frostGeo.setAttribute('position', new THREE.BufferAttribute(frostArr, 3));
+const frost = new THREE.Points(frostGeo, new THREE.PointsMaterial({ map: softDot, color: 0xe6f8ff, size: .025, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+scene.add(frost);
+
+/* ---------- details that make it a room ---------- */
+const shelfMat = std(0xf2efea, .5);
+[1.55, 2.25].forEach((y, k) => {
+  const s = M(new THREE.BoxGeometry(.3, .04, 2.0), shelfMat); s.position.set(-5.84, y, -1.7); scene.add(s);
+  for (let i = 0; i < 6; i++) {
+    const h = .14 + Math.random() * .16, r = .035 + Math.random() * .03;
+    const c = [0xefe4da, 0x8b5e4a, 0xffffff, 0xc7935c, 0x1b2552][(i + k * 2) % 5];
+    const b = M(new THREE.CylinderGeometry(r, r, h, 20), std(c, .35, 0)); b.position.set(-5.84, y + .02 + h / 2, -2.5 + i * .3); scene.add(b);
+    const cap = M(new THREE.CylinderGeometry(r * .5, r * .5, .04, 12), chrome); cap.position.set(-5.84, y + .04 + h, -2.5 + i * .3); scene.add(cap);
+  }
+});
+const plant = new THREE.Group(); plant.position.set(-4.9, 0, -3.1); scene.add(plant);
+const pot = M(new THREE.CylinderGeometry(.32, .25, .62, 32), std(0xa8755c, .85)); pot.position.y = .31; plant.add(pot);
+for (let i = 0; i < 11; i++) {
+  const leaf = M(new THREE.SphereGeometry(.5, 16, 10), std(0x3d6648, .7)); const a = i / 11 * Math.PI * 2;
+  leaf.scale.set(.12, .75 + Math.random() * .35, .03); leaf.position.set(Math.cos(a) * .14, 1.05, Math.sin(a) * .14);
+  leaf.rotation.set(Math.sin(a) * .45, -a, Math.cos(a) * .45); plant.add(leaf);
+}
+const lamp = new THREE.Group(); lamp.position.set(4.5, 0, -3); scene.add(lamp);
+const pole = M(new THREE.CylinderGeometry(.025, .025, 1.85, 12), std(0x1c1c1e, .4, .8)); pole.position.y = .92; lamp.add(pole);
+const foot = M(new THREE.CylinderGeometry(.25, .25, .03, 32), std(0x1c1c1e, .4, .8)); foot.position.y = .015; lamp.add(foot);
+const shadeMat = std(0xefe4da, .9, 0, { side: THREE.DoubleSide, emissive: 0xffb877, emissiveIntensity: 0 });
+const shade = M(new THREE.CylinderGeometry(.3, .42, .42, 40, 1, true), shadeMat, false); shade.position.y = 1.85; lamp.add(shade);
+const lampLight = new THREE.PointLight(0xffc38a, 0, 9, 1.6); lampLight.position.set(4.5, 1.8, -3); scene.add(lampLight);
+const spot = new THREE.SpotLight(0xfff1e2, 0, 14, .5, .65, 1.3); spot.position.set(1.0, 5.8, 1.4); spot.target = bed; spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -.0004; scene.add(spot);
+
+// dust caught in the light
+const DUST = small ? 160 : 320, dustGeo = new THREE.BufferGeometry(), dustArr = new Float32Array(DUST * 3);
+for (let i = 0; i < DUST; i++) { dustArr[i * 3] = (Math.random() - .5) * 10; dustArr[i * 3 + 1] = Math.random() * 5.5; dustArr[i * 3 + 2] = -3.8 + Math.random() * 7; }
+dustGeo.setAttribute('position', new THREE.BufferAttribute(dustArr, 3));
+const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ map: softDot, color: 0xbff8ff, size: .03, transparent: true, opacity: .35, depthWrite: false, blending: THREE.AdditiveBlending }));
+scene.add(dust);
+
+/* =================================================================
+   Camera: keyframes on the scroll timeline, eased in and out so
+   the camera settles while you read each chapter.
+   ================================================================= */
+const shots = [
+  [0.00, [0, 3.7, 1.0],     [0, 3.7, -4]],
+  [0.10, [0, 3.55, 2.1],    [0, 3.5, -4]],
+  [0.24, [0.6, 2.7, 8.0],   [0, 1.8, -2]],
+  [0.33, [-1.4, 2.3, 0.7],  [-2.8, 1.1, -1.6]],
+  [0.43, [-2.4, 2.15, -0.75],[-2.85, 1.15, -1.6]],   // looking down into the pot
+  [0.52, [-1.0, 2.8, 4.2],  [1.2, 0.8, -1.2]],
+  [0.61, [3.9, 1.95, 1.5],  [0.9, 0.85, -1.3]],
+  [0.68, [-0.9, 1.7, 0.0],  [-2.25, 1.1, -1.55]],
+  [0.77, [-1.78, 1.36, -0.85], [-2.25, 1.1, -1.6]],
+  [0.88, [0, 3.0, 10.0],    [0, 2.2, -2]],
+  [1.00, [0, 3.6, 5.5],     [0, 3.4, -4]],
+].map(([p, pos, look]) => ({ p, pos: new THREE.Vector3(...pos), look: new THREE.Vector3(...look) }));
+const lookAt = new THREE.Vector3(), pointer = new THREE.Vector2(), sway = new THREE.Vector2();
+addEventListener('pointermove', e => pointer.set(e.clientX / innerWidth - .5, e.clientY / innerHeight - .5), { passive: true });
+function placeCamera(p) {
+  let i = 0; while (i < shots.length - 2 && p > shots[i + 1].p) i++;
+  const a = shots[i], b = shots[i + 1], t = ease(range(p, a.p, b.p));
+  camera.position.lerpVectors(a.pos, b.pos, t);
+  lookAt.lerpVectors(a.look, b.look, t);
+  if (!reduce) { sway.lerp(pointer, .04); camera.position.x += sway.x * .25; camera.position.y -= sway.y * .15; }
+  // portrait screens: step back so the shot still fits
+  if (camera.aspect < 1) {
+    dir.subVectors(camera.position, lookAt).normalize();
+    camera.position.addScaledVector(dir, (1 / camera.aspect - 1) * 2.2);
+  }
+  camera.lookAt(lookAt);
+}
+const dir = new THREE.Vector3();
+
+/* =================================================================
+   One frame of the film at time p
+   ================================================================= */
+function frame(p, time) {
+  const youP = ease(range(p, .015, .075));
+  const estP = range(p, .07, .12);
+  const neonOn = .75 * youP + .25 * clamp(estP * 1.3);
+  const hum = reduce ? 1 : .94 + .06 * Math.sin(time * 9) * Math.sin(time * 2.3);
+  const room = ease(range(p, .12, .24));
+  const melt = range(p, .30, .44);
+  const lift = ease(range(p, .39, .49));
+  const towel = easeOut(range(p, .50, .60));
+  const ice = ease(range(p, .64, .76));
+  const fin = ease(range(p, .80, .92));
+
+  drawNeon(youP, estP, hum);
+  neonLight.intensity = neonOn * (9 + 4 * fin) * hum;
+
+  // the lights come up when you step in
+  scene.environmentIntensity = .02 + .3 * room;
+  lampLight.intensity = 6 * room;
+  shadeMat.emissiveIntensity = 1.6 * room;
+  spot.intensity = 55 * room;
+
+  // wax: beads melt into a glossy pool, then the spatula pulls a ribbon of honey
+  const level = lerp(.05, .23, easeOut(melt));
+  wax.scale.y = level; wax.position.y = .125 + level / 2;
+  waxMat.color.lerpColors(WAX_SOLID, WAX_MELT, ease(melt));
+  waxMat.roughness = lerp(.6, .12, melt); waxMat.clearcoat = melt;
+  const beadScale = 1 - easeOut(clamp(melt * 1.25));
+  beadMat.color.lerpColors(WAX_SOLID, WAX_MELT, melt * .6);
+  for (let i = 0; i < BEADS; i++) {
+    const [x, y, z] = beadPos[i];
+    dummy.position.set(x, Math.max(y - melt * .25, .13 + level), z);
+    dummy.scale.setScalar(Math.max(beadScale, .0001)); dummy.updateMatrix(); beads.setMatrixAt(i, dummy.matrix);
+  }
+  beads.instanceMatrix.needsUpdate = true;
+  spatula.position.set(lerp(.05, .14, lift), lerp(-.05, .55, lift), 0);
+  spatula.rotation.z = lerp(.3, .62, lift);
+  const ribbon = lift * .24;
+  drip.visible = blob.visible = lift > .02;
+  drip.scale.set(1, Math.max(ribbon, .001), 1); drip.position.y = -ribbon / 2 + .02;
+  blob.position.y = -ribbon;
+  steam.forEach(s => {
+    const t = (time * .18 + s.userData.o) % 1;
+    s.position.set(s.userData.x + Math.sin(t * 6 + s.userData.o * 9) * .04, .42 + t * .7, 0);
+    s.scale.setScalar(.12 + t * .35);
+    s.material.opacity = melt * (1 - t) * .22 * (1 - fin);
+  });
+
+  // the bed is made: paper rolls out, towels land
+  sheet.visible = towel > .001;
+  sheetPivot.scale.x = Math.max(towel, .001);
+  roll.scale.set(lerp(1, .7, towel), 1, lerp(1, .7, towel));
+  roll.rotation.y = -towel * 20;
+  towels.position.y = .84 + (1 - easeOut(range(p, .55, .62))) * 1.2;
+  towels.visible = p > .55;
+
+  // ice globes frost over and the room cools
+  iceMat.roughness = lerp(.04, .26, ice);
+  iceLight.intensity = ice * 3.5 * (1 - fin * .7);
+  frost.material.opacity = ice * .9 * (1 - fin);
+  const fa = frostGeo.attributes.position.array;
+  for (let i = 0; i < FROST; i++) { fa[i * 3 + 1] -= .0016; if (fa[i * 3 + 1] < .98) fa[i * 3 + 1] = 1.8; }
+  frostGeo.attributes.position.needsUpdate = true;
+  globes.forEach((g, i) => { g.position.y = 1.1 + Math.sin(time * 1.2 + i) * .004 * ice; });
+
+  dust.rotation.y = time * .01;
+  placeCamera(p);
+  renderer.render(scene, camera);
+}
+
+/* =================================================================
+   Scroll → playhead, with a little cinematic inertia
+   ================================================================= */
+const story = document.getElementById('story');
+const header = document.getElementById('top');
+const rail = document.getElementById('rail');
+let target = 0, current = 0, storyVisible = true;
+function readScroll() {
+  const start = story.offsetTop, len = story.offsetHeight - innerHeight;
+  target = clamp((scrollY - start) / len);
+  storyVisible = scrollY < start + story.offsetHeight;
+  header.classList.toggle('solid', !storyVisible || scrollY > start + len * .985);
+  rail.classList.toggle('gone', scrollY > start + len);
+}
+addEventListener('scroll', readScroll, { passive: true });
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.fov = camera.aspect < 1 ? 56 : 40;
+  camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); readScroll();
+});
+dispatchEvent(new Event('resize'));
+current = target;
+
+/* chapter rail */
+const beats = [...document.querySelectorAll('.beat')];
+function buildRail() {
+  const L = document.documentElement.lang;
+  rail.innerHTML = beats.map((b, i) => `<li><button type="button" data-i="${i}"><span>${b.dataset['title' + (L === 'es' ? 'Es' : 'En')]}</span></button></li>`).join('');
+  rail.querySelectorAll('button').forEach(btn => btn.onclick = () => {
+    const b = beats[+btn.dataset.i];
+    scrollTo({ top: b.offsetTop + b.offsetHeight / 2 - innerHeight / 2, behavior: reduce ? 'auto' : 'smooth' });
+  });
+  markRail();
+}
+let activeBeat = 0;
+function markRail() { rail.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-current', i === activeBeat)); }
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { activeBeat = beats.indexOf(e.target); markRail(); } }),
+  { rootMargin: '-48% 0px -48% 0px' });
+beats.forEach(b => io.observe(b));
+buildRail();
+document.addEventListener('langchange', buildRail);
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  if (!storyVisible) { canvas.style.visibility = 'hidden'; return; }
+  canvas.style.visibility = 'visible';
+  current = reduce ? target : current + (target - current) * .075;
+  if (Math.abs(target - current) < 1e-4) current = target;
+  frame(current, clock.getElapsedTime());
+});
+</script>
+</body>
+</html>

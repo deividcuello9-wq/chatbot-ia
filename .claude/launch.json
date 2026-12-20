@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "scrollytelling",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8743", "--bind", "127.0.0.1", "--directory", "scrollytelling"],
+      "port": 8743
+    },
+    {
+      "name": "youesthetics",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8744", "--bind", "127.0.0.1", "--directory", "youesthetics"],
+      "port": 8744
+    }
+  ]
+}
