@@ -1,3 +1,6 @@
 # Pedidos de clientes (nombres y direcciones): no se suben a GitHub
 pedidos.json
 __pycache__/
+
+# Vídeos originales del estudio: pesan mucho, solo se suben los fotogramas
+youesthetics/video/originales/
