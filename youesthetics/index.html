@@ -133,6 +133,37 @@
   .rules li { padding-left: 22px; position: relative; color: var(--muted); }
   .rules li::before { content: ""; position: absolute; left: 0; top: .7em; width: 9px; height: 9px; border-radius: 50%; background: var(--cocoa); }
   .rules b { color: var(--cream); font-weight: 400; display: block; }
+  .gallery { grid-column: 1 / -1; }
+  .gallery-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px 24px; margin-bottom: 18px; }
+  .gallery-head h3 { font: 400 clamp(30px, 3.4vw, 42px)/1.1 var(--display); }
+  .gallery-head a { color: var(--neon); text-underline-offset: 4px; }
+  .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .shots figure { position: relative; overflow: hidden; aspect-ratio: 1; border-radius: 16px; background: #141c40; }
+  .shots figure.tall { grid-row: span 2; aspect-ratio: auto; }
+  .shots img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .7s cubic-bezier(.2,.7,.2,1); }
+  .shots figure:hover img { transform: scale(1.04); }
+  .shots figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 14px 12px; font-size: 14px; background: linear-gradient(transparent, rgba(10,14,32,.75)); }
+
+  /* sound toggle */
+  .sound { display: inline-flex; align-items: center; gap: 8px; background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 99px; padding: 6px 13px 6px 10px; font: 400 13px var(--body); cursor: pointer; }
+  .sound[hidden] { display: none; }
+  .sound .wave { display: none; }
+  .sound[aria-pressed="true"] { color: var(--neon); border-color: rgba(116,242,244,.5); }
+  .sound[aria-pressed="true"] .wave { display: inline; }
+  .sound[aria-pressed="true"] .mute { display: none; }
+
+  /* real-video mode */
+  .film .grain { background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.5)), linear-gradient(rgba(0,0,0,.28), transparent 28%, transparent 62%, rgba(0,0,0,.5)); }
+  .film-loading { position: fixed; left: clamp(18px, 4vw, 48px); bottom: 22px; z-index: 9; font-size: 13px; color: var(--muted);
+    padding: 7px 14px; border-radius: 99px; background: rgba(20,21,23,.6); backdrop-filter: blur(8px); border: 1px solid var(--line); transition: opacity .6s; }
+  .film-loading.done { opacity: 0; pointer-events: none; }
+
+  /* the neon thread into the menu */
+  .neon-drop { position: fixed; left: 50%; top: 0; width: 2px; margin-left: -1px; height: 0; opacity: 0; z-index: 5; pointer-events: none; border-radius: 2px;
+    background: #c9fdff; box-shadow: 0 0 6px var(--neon), 0 0 18px var(--neon), 0 0 40px rgba(116,242,244,.45); }
+  .neon-seam { position: absolute; top: -1px; left: 50%; width: 0; height: 2px; transform: translateX(-50%); z-index: 1; border-radius: 2px;
+    background: #c9fdff; box-shadow: 0 0 6px var(--neon), 0 0 22px var(--neon), 0 0 50px rgba(116,242,244,.4); }
+
   footer { border-top: 1px solid var(--line); padding: 26px clamp(18px, 5vw, 48px); display: flex; flex-wrap: wrap; gap: 18px; justify-content: space-between; font-size: 14px; color: var(--muted); }
 
   @media (max-width: 760px) {
@@ -142,6 +173,9 @@
     .panel { padding: 26px 24px; background: rgba(20,21,23,.78); }
     .rail { display: none; }
     .visit { grid-template-columns: 1fr; }
+    .shots { grid-template-columns: repeat(2, 1fr); }
+    .sound span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .sound { padding: 6px 9px; }
   }
   @media (prefers-reduced-motion: reduce) { .cue i { animation: none; } }
 </style>
@@ -156,6 +190,14 @@
 
 <header class="top" id="top">
   <a class="logo" href="#story">YOU ESTHETICS</a>
+  <button type="button" class="sound" id="sound" aria-pressed="false">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor" stroke="none"/>
+      <path class="wave" d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path class="wave" d="M18 6.8a7.4 7.4 0 0 1 0 10.4"/>
+      <path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/>
+    </svg>
+    <span class="en">Neon hum</span><span class="es">Zumbido</span>
+  </button>
   <div class="lang" role="group" aria-label="Language">
     <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
     <button type="button" data-set-lang="es" aria-pressed="false">ES</button>
@@ -165,6 +207,7 @@
 
 <canvas id="stage" aria-hidden="true"></canvas>
 <div class="grain"></div>
+<div class="neon-drop" id="neonDrop" aria-hidden="true"></div>
 
 <ul class="rail" id="rail" aria-label="Chapters"></ul>
 
@@ -242,6 +285,7 @@
 </main>
 
 <div class="after">
+  <div class="neon-seam" id="neonSeam" aria-hidden="true"></div>
   <section class="wrap" id="menu" aria-labelledby="menu-title">
     <div class="menu-head">
       <h2 id="menu-title"><span class="en">The menu</span><span class="es">Servicios</span></h2>
@@ -267,6 +311,40 @@
       <li><b><span class="en">Tell me what’s changed</span><span class="es">Cuéntame si algo cambió</span></b><span class="en">New medication (antibiotics, Accutane, Retin-A), pregnancy, recent peels, laser or surgery.</span><span class="es">Medicación nueva (antibióticos, Accutane, Retin-A), embarazo, peelings, láser o cirugías recientes.</span></li>
       <li><b><span class="en">Prep the day before</span><span class="es">Prepárate el día antes</span></b><span class="en">Follow your pre-wax instructions for the 24–48 hours before your visit.</span><span class="es">Sigue las indicaciones previas durante las 24–48 horas antes de tu cita.</span></li>
     </ul>
+
+    <div class="gallery">
+      <div class="gallery-head">
+        <h3><span class="en">Inside the studio</span><span class="es">Dentro del estudio</span></h3>
+        <a href="https://youesthetics.glossgenius.com/portfolio"><span class="en">See the full portfolio</span><span class="es">Ver el portfolio completo</span></a>
+      </div>
+      <div class="shots">
+        <figure class="tall">
+          <img src="https://static.glossgenius.com/public/portfolioimage/318a177d35cf97a651b5abaa834c635fb044855f/image/d498e1c5d07f8cf6b3d734deab61fa69.jpeg" alt="Katy in navy scrubs in the You Esthetics studio" loading="lazy" referrerpolicy="no-referrer">
+          <figcaption><span class="en">Katy, your esthetician</span><span class="es">Katy, tu esteticista</span></figcaption>
+        </figure>
+        <figure>
+          <img src="https://static.glossgenius.com/public/portfolioimage/b163935a509b329df7fb2c41acc6f2fef66bd2ae/image/medium-b4510a8637c677f908c5ac2125f84f52.jpeg" alt="Katy sitting in the studio lounge with a laptop" loading="lazy" referrerpolicy="no-referrer">
+          <figcaption><span class="en">Book with me 🩵</span><span class="es">Reserva conmigo 🩵</span></figcaption>
+        </figure>
+        <figure>
+          <img src="https://static.glossgenius.com/public/portfolioimage/080d56c1acc06fd1497143ebc45b9038c3b2493e/image/medium-234c3bc423a45d36b5ddd4ced5b6416a.jpeg" alt="Smooth legs after a full leg wax" loading="lazy" referrerpolicy="no-referrer">
+          <figcaption>Full leg</figcaption>
+        </figure>
+        <figure>
+          <img src="https://static.glossgenius.com/public/portfolioimage/27ea7477cafa023c5deeb14726b90f500a1bd6d6/image/medium-4d78839c18e253eba39bbc6002b6d673.jpeg" alt="Legs on the treatment bed after waxing" loading="lazy" referrerpolicy="no-referrer">
+        </figure>
+        <figure>
+          <img src="https://static.glossgenius.com/public/portfolioimage/a8e6a2d4bd59f13dc61eae82533b0e9ca2997a96/image/medium-6522d16692f2d8f68a875c519e447a24.jpeg" alt="Chest and stomach after waxing" loading="lazy" referrerpolicy="no-referrer">
+          <figcaption><span class="en">Chest + stomach</span><span class="es">Pecho + abdomen</span></figcaption>
+        </figure>
+        <figure>
+          <img src="https://static.glossgenius.com/public/portfolioimage/9a95242e418898a628a53a5ebe2be3293d9e6c2a/image/medium-0ccffacbebb99b7478fa5470b06576b6.jpeg" alt="Lower legs after waxing" loading="lazy" referrerpolicy="no-referrer">
+        </figure>
+        <figure>
+          <img src="https://static.glossgenius.com/public/portfolioimage/1038d70ed15574131f37ce6e52361dd3f4427a19/image/medium-8eec0ae462f00ed4e0070d3378730087.jpeg" alt="Arm after waxing" loading="lazy" referrerpolicy="no-referrer">
+        </figure>
+      </div>
+    </div>
   </section>
 
   <footer>
@@ -349,399 +427,14 @@ document.addEventListener('langchange', renderMenu);
 </script>
 
 <script type="module">
-import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-
-/* =================================================================
-   Scroll is the playhead. Everything below is a function of p (0..1).
-   ================================================================= */
-const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const range = (p, a, b) => clamp((p - a) / (b - a));
-const ease = t => t * t * (3 - 2 * t);
-const easeOut = t => 1 - Math.pow(1 - t, 3);
-const lerp = (a, b, t) => a + (b - a) * t;
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const small = matchMedia('(max-width: 760px)').matches;
-
-const canvas = document.getElementById('stage');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2));
-renderer.setSize(innerWidth, innerHeight);
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0c0d0f);
-scene.fog = new THREE.Fog(0x0c0d0f, 12, 30);
-const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.03;
-
-const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.05, 100);
-
-const M = (geo, mat, cast = true) => { const m = new THREE.Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = true; return m; };
-const std = (color, roughness = .8, metalness = 0, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
-
-/* ---------- procedural textures ---------- */
-function canvasTex(w, h, draw, repeat = [1, 1]) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat);
-  t.anisotropy = 4;
-  return t;
+/* Real footage wins: if video/manifest.json lists frames, the scroll scrubs
+   through Katy's video. Otherwise the 3D studio plays. Add ?3d to force 3D. */
+const film = await fetch('video/manifest.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+if (film && film.frames > 0 && !new URLSearchParams(location.search).has('3d')) {
+  (await import('./js/pelicula.js')).start(film);
+} else {
+  await import('./js/escena-3d.js');
 }
-const concrete = canvasTex(512, 512, (g, w, h) => {
-  g.fillStyle = '#7a7975'; g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 26; i++) {
-    const x = Math.random() * w, y = Math.random() * h, r = 40 + Math.random() * 140;
-    const grd = g.createRadialGradient(x, y, 0, x, y, r);
-    const v = Math.random() < .5 ? '0,0,0' : '255,255,255';
-    grd.addColorStop(0, `rgba(${v},${.05 + Math.random() * .07})`); grd.addColorStop(1, `rgba(${v},0)`);
-    g.fillStyle = grd; g.fillRect(0, 0, w, h);
-  }
-  for (let i = 0; i < 26000; i++) {
-    const s = Math.random() * 255 | 0;
-    g.fillStyle = `rgba(${s},${s},${s},${Math.random() * .08})`;
-    g.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5);
-  }
-}, [3, 1.5]);
-const wood = canvasTex(512, 512, (g, w, h) => {
-  g.fillStyle = '#4a3a31'; g.fillRect(0, 0, w, h);
-  for (let x = 0; x < w; x += 64) {
-    g.fillStyle = `hsl(22,${18 + Math.random() * 10}%,${22 + Math.random() * 8}%)`; g.fillRect(x, 0, 64, h);
-    for (let k = 0; k < 40; k++) { g.strokeStyle = `rgba(0,0,0,${Math.random() * .12})`; g.beginPath(); const gx = x + Math.random() * 64; g.moveTo(gx, 0); g.bezierCurveTo(gx + 6, h * .3, gx - 6, h * .6, gx + 3, h); g.stroke(); }
-    g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(x, 0, 2, h);
-  }
-}, [4, 4]);
-const softDot = canvasTex(64, 64, (g) => {
-  const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  grd.addColorStop(0, 'rgba(255,255,255,1)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
-});
-
-/* ---------- the room ---------- */
-const floor = M(new THREE.PlaneGeometry(14, 12), std(0xffffff, .62, 0, { map: wood }), false);
-floor.rotation.x = -Math.PI / 2; floor.position.z = 1; scene.add(floor);
-const wallMat = std(0xffffff, .95, 0, { map: concrete });
-const back = M(new THREE.PlaneGeometry(14, 7), wallMat, false); back.position.set(0, 3.5, -4); scene.add(back);
-const left = M(new THREE.PlaneGeometry(12, 7), wallMat, false); left.rotation.y = Math.PI / 2; left.position.set(-6, 3.5, 1); scene.add(left);
-const right = M(new THREE.PlaneGeometry(12, 7), wallMat, false); right.rotation.y = -Math.PI / 2; right.position.set(6, 3.5, 1); scene.add(right);
-const rug = M(new THREE.CircleGeometry(2.3, 64), std(0xd9cec3, 1), false); rug.rotation.x = -Math.PI / 2; rug.position.set(1.3, .006, -1.0); scene.add(rug);
-
-/* ---------- the neon sign: drawn on a canvas, re-drawn as you scroll ---------- */
-const NW = 1400, NH = 640;
-const neonCanvas = document.createElement('canvas'); neonCanvas.width = NW; neonCanvas.height = NH;
-const nc = neonCanvas.getContext('2d');
-const neonTex = new THREE.CanvasTexture(neonCanvas); neonTex.colorSpace = THREE.SRGBColorSpace;
-const neon = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 5.4 * NH / NW),
-  new THREE.MeshBasicMaterial({ map: neonTex, transparent: true, toneMapped: false, depthWrite: false, blending: THREE.AdditiveBlending }));
-neon.position.set(0, 3.75, -3.97); scene.add(neon);
-let fontsReady = false;
-document.fonts.load('330px "Sacramento"').then(() => document.fonts.load('400 80px "Jost"')).then(() => { fontsReady = true; lastNeonKey = ''; });
-
-function glow(text, x, y, strength) {
-  nc.globalAlpha = strength;
-  nc.shadowColor = 'rgba(70,236,255,1)';
-  nc.fillStyle = '#7ef4ff'; nc.strokeStyle = '#7ef4ff'; nc.lineWidth = 3;
-  nc.shadowBlur = 70; nc.fillText(text, x, y); nc.strokeText(text, x, y);
-  nc.shadowBlur = 26; nc.fillText(text, x, y);
-  nc.shadowBlur = 6; nc.fillStyle = '#f0ffff'; nc.fillText(text, x, y);
-  nc.shadowBlur = 0; nc.globalAlpha = 1;
-}
-let lastNeonKey = '';
-function drawNeon(youP, estP, hum) {
-  const flickerKey = estP > 0 && estP < 1 ? Math.random().toFixed(1) : '';
-  const key = `${youP.toFixed(3)}|${estP.toFixed(3)}|${hum.toFixed(2)}|${flickerKey}|${fontsReady}`;
-  if (key === lastNeonKey) return; lastNeonKey = key;
-  nc.clearRect(0, 0, NW, NH);
-  // "You" — written left to right, like a hand drawing the tube
-  nc.font = '340px "Sacramento"'; nc.textAlign = 'center'; nc.textBaseline = 'alphabetic';
-  const yx = NW / 2 - 70, yy = 360;
-  nc.fillStyle = 'rgba(170,220,230,.09)'; nc.fillText('You', yx, yy);
-  if (youP > 0) {
-    const w = nc.measureText('You').width + 140;
-    nc.save(); nc.beginPath(); nc.rect(yx - w / 2, 0, w * youP, NH); nc.clip();
-    glow('You', yx, yy, hum); nc.restore();
-  }
-  // "ESTHETICS" — each letter stutters on, like real neon
-  nc.font = '400 84px "Jost"'; nc.textAlign = 'left';
-  const word = 'ESTHETICS', gap = 30;
-  const widths = [...word].map(ch => nc.measureText(ch).width);
-  let x = NW / 2 - (widths.reduce((a, b) => a + b, 0) + gap * (word.length - 1)) / 2 + 250;
-  [...word].forEach((ch, i) => {
-    nc.fillStyle = 'rgba(170,220,230,.09)'; nc.fillText(ch, x, 545);
-    const lit = clamp(estP * word.length - i);
-    const on = lit >= 1 || (lit > 0 && Math.random() < lit);
-    if (on) glow(ch, x, 545, hum);
-    x += widths[i] + gap;
-  });
-  neonTex.needsUpdate = true;
-}
-const neonLight = new THREE.PointLight(0x4ff0ff, 0, 11, 1.4); neonLight.position.set(0, 3.6, -3.3); scene.add(neonLight);
-
-/* ---------- treatment bed ---------- */
-const bed = new THREE.Group(); bed.position.set(1.3, 0, -1.3); scene.add(bed);
-const leather = std(0xf1eee9, .42);
-const base = M(new RoundedBoxGeometry(3.1, .6, .82, 4, .06), std(0xd8d3cc, .5)); base.position.y = .32; bed.add(base);
-const plinth = M(new THREE.BoxGeometry(2.9, .06, .7), std(0x2b2b2d, .5)); plinth.position.y = .03; bed.add(plinth);
-const pad = M(new RoundedBoxGeometry(3.4, .2, 1.0, 5, .09), leather); pad.position.y = .72; bed.add(pad);
-const head = M(new RoundedBoxGeometry(1.0, .18, 1.0, 5, .08), leather); head.position.set(-1.58, .86, 0); head.rotation.z = -.28; bed.add(head);
-// paper sheet that rolls out across the bed
-const roll = M(new THREE.CylinderGeometry(.09, .09, .92, 32), std(0xffffff, .9)); roll.rotation.x = Math.PI / 2; roll.position.set(1.78, .76, 0); bed.add(roll);
-const sheetPivot = new THREE.Group(); sheetPivot.position.set(1.72, .83, 0); bed.add(sheetPivot);
-const sheet = M(new THREE.BoxGeometry(2.55, .012, .88), std(0xffffff, .95), false); sheet.position.x = -1.275; sheetPivot.add(sheet);
-const towels = new THREE.Group(); towels.position.set(1.2, .84, 0); bed.add(towels);
-[[0x8b5e4a, 0], [0xefe4da, .09]].forEach(([c, y]) => { const t = M(new RoundedBoxGeometry(.55, .09, .4, 3, .04), std(c, 1)); t.position.y = y + .05; towels.add(t); });
-
-/* ---------- wax station ---------- */
-const cart = new THREE.Group(); cart.position.set(-2.6, 0, -1.6); scene.add(cart);
-const white = std(0xf4f2ef, .35);
-const chrome = std(0xdddddd, .22, 1);
-const top = M(new RoundedBoxGeometry(1.2, .05, .62, 3, .02), white); top.position.y = .95; cart.add(top);
-const shelf = M(new RoundedBoxGeometry(1.2, .04, .62, 3, .02), white); shelf.position.y = .42; cart.add(shelf);
-for (const [x, z] of [[-.56, -.27], [.56, -.27], [-.56, .27], [.56, .27]]) {
-  const leg = M(new THREE.CylinderGeometry(.018, .018, .92, 12), chrome); leg.position.set(x, .48, z); cart.add(leg);
-  const wheel = M(new THREE.SphereGeometry(.035, 12, 8), std(0x222222, .6)); wheel.position.set(x, .035, z); cart.add(wheel);
-}
-[0xefe4da, 0x8b5e4a, 0xefe4da].forEach((c, i) => { const t = M(new RoundedBoxGeometry(.5, .08, .36, 3, .035), std(c, 1)); t.position.set(-.25, .49 + i * .085, 0); cart.add(t); });
-
-const warmer = new THREE.Group(); warmer.position.set(-.25, .975, 0); cart.add(warmer);
-const wBase = M(new THREE.CylinderGeometry(.3, .33, .12, 48), std(0x2a2a2d, .35, .3)); wBase.position.y = .06; warmer.add(wBase);
-const knob = M(new THREE.CylinderGeometry(.03, .03, .03, 16), chrome); knob.rotation.x = Math.PI / 2; knob.position.set(0, .06, .33); warmer.add(knob);
-const potWall = M(new THREE.CylinderGeometry(.27, .25, .34, 48, 1, true), std(0xd4d4d4, .25, .95, { side: THREE.DoubleSide })); potWall.position.y = .29; warmer.add(potWall);
-const potRim = M(new THREE.TorusGeometry(.27, .012, 8, 48), chrome); potRim.rotation.x = Math.PI / 2; potRim.position.y = .46; warmer.add(potRim);
-const WAX_SOLID = new THREE.Color(0xf2c6bf), WAX_MELT = new THREE.Color(0xd99a4e);
-const waxMat = new THREE.MeshPhysicalMaterial({ color: WAX_SOLID.clone(), roughness: .6, clearcoat: 0, clearcoatRoughness: .1 });
-const wax = M(new THREE.CylinderGeometry(.245, .245, 1, 48), waxMat, false); warmer.add(wax);
-// hard-wax beads that melt away
-const BEADS = 70, beadMat = std(0xf2c6bf, .45);
-const beads = new THREE.InstancedMesh(new THREE.SphereGeometry(.034, 10, 8), beadMat, BEADS);
-const beadPos = []; const dummy = new THREE.Object3D();
-for (let i = 0; i < BEADS; i++) { const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * .2; beadPos.push([Math.cos(a) * r, .16 + Math.random() * .2, Math.sin(a) * r]); }
-beads.castShadow = true; warmer.add(beads);
-// spatula + the drip it pulls up
-const spatula = new THREE.Group(); warmer.add(spatula);
-const stick = M(new THREE.BoxGeometry(.07, .78, .012), std(0xd8b78a, .8)); stick.position.y = .39; spatula.add(stick);
-const dripMat = new THREE.MeshPhysicalMaterial({ color: WAX_MELT, roughness: .15, clearcoat: 1 });
-const drip = M(new THREE.CapsuleGeometry(.022, 1, 6, 12), dripMat, false); spatula.add(drip);
-const blob = M(new THREE.SphereGeometry(.045, 16, 12), dripMat, false); blob.scale.set(1.3, .8, .5); spatula.add(blob);
-// steam
-const steam = [];
-for (let i = 0; i < 14; i++) {
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDot, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }));
-  s.userData.o = Math.random(); s.userData.x = (Math.random() - .5) * .25; warmer.add(s); steam.push(s);
-}
-
-/* ---------- ice globes ---------- */
-const tray = M(new RoundedBoxGeometry(.48, .03, .34, 3, .012), std(0x8b5e4a, .5)); tray.position.set(.32, .99, 0); cart.add(tray);
-const iceMat = new THREE.MeshPhysicalMaterial({ color: 0xdff6ff, transmission: 1, thickness: .35, roughness: .04, ior: 1.45, attenuationColor: new THREE.Color(0x9fdcff), attenuationDistance: .8 });
-const globes = [];
-for (const [x, z, ry] of [[.22, -.05, .35], [.42, .06, -.25]]) {
-  const g = new THREE.Group(); g.position.set(x, 1.1, z); g.rotation.y = ry; cart.add(g);
-  const ball = M(new THREE.SphereGeometry(.085, 32, 24), iceMat); g.add(ball);
-  const wand = M(new THREE.CylinderGeometry(.018, .024, .26, 20), iceMat); wand.rotation.x = Math.PI / 2 - .2; wand.position.set(0, .02, .16); g.add(wand);
-  globes.push(g);
-}
-const iceLight = new THREE.PointLight(0xa8e4ff, 0, 3, 1.5); iceLight.position.set(-2.2, 1.6, -1.0); scene.add(iceLight);
-const FROST = 220, frostGeo = new THREE.BufferGeometry(), frostArr = new Float32Array(FROST * 3);
-for (let i = 0; i < FROST; i++) { frostArr[i * 3] = -2.28 + (Math.random() - .5) * .9; frostArr[i * 3 + 1] = 1.0 + Math.random() * .8; frostArr[i * 3 + 2] = -1.6 + (Math.random() - .5) * .7; }
-frostGeo.setAttribute('position', new THREE.BufferAttribute(frostArr, 3));
-const frost = new THREE.Points(frostGeo, new THREE.PointsMaterial({ map: softDot, color: 0xe6f8ff, size: .025, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
-scene.add(frost);
-
-/* ---------- details that make it a room ---------- */
-const shelfMat = std(0xf2efea, .5);
-[1.55, 2.25].forEach((y, k) => {
-  const s = M(new THREE.BoxGeometry(.3, .04, 2.0), shelfMat); s.position.set(-5.84, y, -1.7); scene.add(s);
-  for (let i = 0; i < 6; i++) {
-    const h = .14 + Math.random() * .16, r = .035 + Math.random() * .03;
-    const c = [0xefe4da, 0x8b5e4a, 0xffffff, 0xc7935c, 0x1b2552][(i + k * 2) % 5];
-    const b = M(new THREE.CylinderGeometry(r, r, h, 20), std(c, .35, 0)); b.position.set(-5.84, y + .02 + h / 2, -2.5 + i * .3); scene.add(b);
-    const cap = M(new THREE.CylinderGeometry(r * .5, r * .5, .04, 12), chrome); cap.position.set(-5.84, y + .04 + h, -2.5 + i * .3); scene.add(cap);
-  }
-});
-const plant = new THREE.Group(); plant.position.set(-4.9, 0, -3.1); scene.add(plant);
-const pot = M(new THREE.CylinderGeometry(.32, .25, .62, 32), std(0xa8755c, .85)); pot.position.y = .31; plant.add(pot);
-for (let i = 0; i < 11; i++) {
-  const leaf = M(new THREE.SphereGeometry(.5, 16, 10), std(0x3d6648, .7)); const a = i / 11 * Math.PI * 2;
-  leaf.scale.set(.12, .75 + Math.random() * .35, .03); leaf.position.set(Math.cos(a) * .14, 1.05, Math.sin(a) * .14);
-  leaf.rotation.set(Math.sin(a) * .45, -a, Math.cos(a) * .45); plant.add(leaf);
-}
-const lamp = new THREE.Group(); lamp.position.set(4.5, 0, -3); scene.add(lamp);
-const pole = M(new THREE.CylinderGeometry(.025, .025, 1.85, 12), std(0x1c1c1e, .4, .8)); pole.position.y = .92; lamp.add(pole);
-const foot = M(new THREE.CylinderGeometry(.25, .25, .03, 32), std(0x1c1c1e, .4, .8)); foot.position.y = .015; lamp.add(foot);
-const shadeMat = std(0xefe4da, .9, 0, { side: THREE.DoubleSide, emissive: 0xffb877, emissiveIntensity: 0 });
-const shade = M(new THREE.CylinderGeometry(.3, .42, .42, 40, 1, true), shadeMat, false); shade.position.y = 1.85; lamp.add(shade);
-const lampLight = new THREE.PointLight(0xffc38a, 0, 9, 1.6); lampLight.position.set(4.5, 1.8, -3); scene.add(lampLight);
-const spot = new THREE.SpotLight(0xfff1e2, 0, 14, .5, .65, 1.3); spot.position.set(1.0, 5.8, 1.4); spot.target = bed; spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -.0004; scene.add(spot);
-
-// dust caught in the light
-const DUST = small ? 160 : 320, dustGeo = new THREE.BufferGeometry(), dustArr = new Float32Array(DUST * 3);
-for (let i = 0; i < DUST; i++) { dustArr[i * 3] = (Math.random() - .5) * 10; dustArr[i * 3 + 1] = Math.random() * 5.5; dustArr[i * 3 + 2] = -3.8 + Math.random() * 7; }
-dustGeo.setAttribute('position', new THREE.BufferAttribute(dustArr, 3));
-const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ map: softDot, color: 0xbff8ff, size: .03, transparent: true, opacity: .35, depthWrite: false, blending: THREE.AdditiveBlending }));
-scene.add(dust);
-
-/* =================================================================
-   Camera: keyframes on the scroll timeline, eased in and out so
-   the camera settles while you read each chapter.
-   ================================================================= */
-const shots = [
-  [0.00, [0, 3.7, 1.0],     [0, 3.7, -4]],
-  [0.10, [0, 3.55, 2.1],    [0, 3.5, -4]],
-  [0.24, [0.6, 2.7, 8.0],   [0, 1.8, -2]],
-  [0.33, [-1.4, 2.3, 0.7],  [-2.8, 1.1, -1.6]],
-  [0.43, [-2.4, 2.15, -0.75],[-2.85, 1.15, -1.6]],   // looking down into the pot
-  [0.52, [-1.0, 2.8, 4.2],  [1.2, 0.8, -1.2]],
-  [0.61, [3.9, 1.95, 1.5],  [0.9, 0.85, -1.3]],
-  [0.68, [-0.9, 1.7, 0.0],  [-2.25, 1.1, -1.55]],
-  [0.77, [-1.78, 1.36, -0.85], [-2.25, 1.1, -1.6]],
-  [0.88, [0, 3.0, 10.0],    [0, 2.2, -2]],
-  [1.00, [0, 3.6, 5.5],     [0, 3.4, -4]],
-].map(([p, pos, look]) => ({ p, pos: new THREE.Vector3(...pos), look: new THREE.Vector3(...look) }));
-const lookAt = new THREE.Vector3(), pointer = new THREE.Vector2(), sway = new THREE.Vector2();
-addEventListener('pointermove', e => pointer.set(e.clientX / innerWidth - .5, e.clientY / innerHeight - .5), { passive: true });
-function placeCamera(p) {
-  let i = 0; while (i < shots.length - 2 && p > shots[i + 1].p) i++;
-  const a = shots[i], b = shots[i + 1], t = ease(range(p, a.p, b.p));
-  camera.position.lerpVectors(a.pos, b.pos, t);
-  lookAt.lerpVectors(a.look, b.look, t);
-  if (!reduce) { sway.lerp(pointer, .04); camera.position.x += sway.x * .25; camera.position.y -= sway.y * .15; }
-  // portrait screens: step back so the shot still fits
-  if (camera.aspect < 1) {
-    dir.subVectors(camera.position, lookAt).normalize();
-    camera.position.addScaledVector(dir, (1 / camera.aspect - 1) * 2.2);
-  }
-  camera.lookAt(lookAt);
-}
-const dir = new THREE.Vector3();
-
-/* =================================================================
-   One frame of the film at time p
-   ================================================================= */
-function frame(p, time) {
-  const youP = ease(range(p, .015, .075));
-  const estP = range(p, .07, .12);
-  const neonOn = .75 * youP + .25 * clamp(estP * 1.3);
-  const hum = reduce ? 1 : .94 + .06 * Math.sin(time * 9) * Math.sin(time * 2.3);
-  const room = ease(range(p, .12, .24));
-  const melt = range(p, .30, .44);
-  const lift = ease(range(p, .39, .49));
-  const towel = easeOut(range(p, .50, .60));
-  const ice = ease(range(p, .64, .76));
-  const fin = ease(range(p, .80, .92));
-
-  drawNeon(youP, estP, hum);
-  neonLight.intensity = neonOn * (9 + 4 * fin) * hum;
-
-  // the lights come up when you step in
-  scene.environmentIntensity = .02 + .3 * room;
-  lampLight.intensity = 6 * room;
-  shadeMat.emissiveIntensity = 1.6 * room;
-  spot.intensity = 55 * room;
-
-  // wax: beads melt into a glossy pool, then the spatula pulls a ribbon of honey
-  const level = lerp(.05, .23, easeOut(melt));
-  wax.scale.y = level; wax.position.y = .125 + level / 2;
-  waxMat.color.lerpColors(WAX_SOLID, WAX_MELT, ease(melt));
-  waxMat.roughness = lerp(.6, .12, melt); waxMat.clearcoat = melt;
-  const beadScale = 1 - easeOut(clamp(melt * 1.25));
-  beadMat.color.lerpColors(WAX_SOLID, WAX_MELT, melt * .6);
-  for (let i = 0; i < BEADS; i++) {
-    const [x, y, z] = beadPos[i];
-    dummy.position.set(x, Math.max(y - melt * .25, .13 + level), z);
-    dummy.scale.setScalar(Math.max(beadScale, .0001)); dummy.updateMatrix(); beads.setMatrixAt(i, dummy.matrix);
-  }
-  beads.instanceMatrix.needsUpdate = true;
-  spatula.position.set(lerp(.05, .14, lift), lerp(-.05, .55, lift), 0);
-  spatula.rotation.z = lerp(.3, .62, lift);
-  const ribbon = lift * .24;
-  drip.visible = blob.visible = lift > .02;
-  drip.scale.set(1, Math.max(ribbon, .001), 1); drip.position.y = -ribbon / 2 + .02;
-  blob.position.y = -ribbon;
-  steam.forEach(s => {
-    const t = (time * .18 + s.userData.o) % 1;
-    s.position.set(s.userData.x + Math.sin(t * 6 + s.userData.o * 9) * .04, .42 + t * .7, 0);
-    s.scale.setScalar(.12 + t * .35);
-    s.material.opacity = melt * (1 - t) * .22 * (1 - fin);
-  });
-
-  // the bed is made: paper rolls out, towels land
-  sheet.visible = towel > .001;
-  sheetPivot.scale.x = Math.max(towel, .001);
-  roll.scale.set(lerp(1, .7, towel), 1, lerp(1, .7, towel));
-  roll.rotation.y = -towel * 20;
-  towels.position.y = .84 + (1 - easeOut(range(p, .55, .62))) * 1.2;
-  towels.visible = p > .55;
-
-  // ice globes frost over and the room cools
-  iceMat.roughness = lerp(.04, .26, ice);
-  iceLight.intensity = ice * 3.5 * (1 - fin * .7);
-  frost.material.opacity = ice * .9 * (1 - fin);
-  const fa = frostGeo.attributes.position.array;
-  for (let i = 0; i < FROST; i++) { fa[i * 3 + 1] -= .0016; if (fa[i * 3 + 1] < .98) fa[i * 3 + 1] = 1.8; }
-  frostGeo.attributes.position.needsUpdate = true;
-  globes.forEach((g, i) => { g.position.y = 1.1 + Math.sin(time * 1.2 + i) * .004 * ice; });
-
-  dust.rotation.y = time * .01;
-  placeCamera(p);
-  renderer.render(scene, camera);
-}
-
-/* =================================================================
-   Scroll → playhead, with a little cinematic inertia
-   ================================================================= */
-const story = document.getElementById('story');
-const header = document.getElementById('top');
-const rail = document.getElementById('rail');
-let target = 0, current = 0, storyVisible = true;
-function readScroll() {
-  const start = story.offsetTop, len = story.offsetHeight - innerHeight;
-  target = clamp((scrollY - start) / len);
-  storyVisible = scrollY < start + story.offsetHeight;
-  header.classList.toggle('solid', !storyVisible || scrollY > start + len * .985);
-  rail.classList.toggle('gone', scrollY > start + len);
-}
-addEventListener('scroll', readScroll, { passive: true });
-addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
-  camera.fov = camera.aspect < 1 ? 56 : 40;
-  camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); readScroll();
-});
-dispatchEvent(new Event('resize'));
-current = target;
-
-/* chapter rail */
-const beats = [...document.querySelectorAll('.beat')];
-function buildRail() {
-  const L = document.documentElement.lang;
-  rail.innerHTML = beats.map((b, i) => `<li><button type="button" data-i="${i}"><span>${b.dataset['title' + (L === 'es' ? 'Es' : 'En')]}</span></button></li>`).join('');
-  rail.querySelectorAll('button').forEach(btn => btn.onclick = () => {
-    const b = beats[+btn.dataset.i];
-    scrollTo({ top: b.offsetTop + b.offsetHeight / 2 - innerHeight / 2, behavior: reduce ? 'auto' : 'smooth' });
-  });
-  markRail();
-}
-let activeBeat = 0;
-function markRail() { rail.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-current', i === activeBeat)); }
-const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { activeBeat = beats.indexOf(e.target); markRail(); } }),
-  { rootMargin: '-48% 0px -48% 0px' });
-beats.forEach(b => io.observe(b));
-buildRail();
-document.addEventListener('langchange', buildRail);
-
-const clock = new THREE.Clock();
-renderer.setAnimationLoop(() => {
-  if (!storyVisible) { canvas.style.visibility = 'hidden'; return; }
-  canvas.style.visibility = 'visible';
-  current = reduce ? target : current + (target - current) * .075;
-  if (Math.abs(target - current) < 1e-4) current = target;
-  frame(current, clock.getElapsedTime());
-});
 </script>
 </body>
 </html>

@@ -1,0 +1,5 @@
+{
+  "planta": { "url": "models/planta/potted_plant_02_1k.gltf" },
+  "mesita": { "url": "models/mesita/side_table_01_1k.gltf" },
+  "jarron": { "url": "models/jarron/ceramic_vase_03_1k.gltf" }
+}
