@@ -56,7 +56,13 @@
   #story { position: relative; z-index: 2; }
   .beat { min-height: 125vh; display: flex; align-items: center; padding: 0 clamp(18px, 6vw, 90px); }
   .beat.right { justify-content: flex-end; }
-  .beat.hero { min-height: 160vh; align-items: flex-end; padding-bottom: 22vh; justify-content: center; text-align: center; }
+  .beat.hero { min-height: 190vh; align-items: flex-end; padding-bottom: 0; justify-content: center; text-align: center; }
+  /* the hero text waits at the bottom while the sign lights up above it, then fades as it leaves (historia.js) */
+  .hero .panel { position: sticky; bottom: 5vh; margin-bottom: 5vh; max-width: 64rem; }
+  .hero h1 { font-size: clamp(40px, 5.2vw, 76px); }
+  .hero .lede { font-size: 18px; margin-top: 14px; }
+  .hero .cue { margin-top: 16px; }
+  .hero .cue i { height: 30px; }
   .beat.finale { min-height: 150vh; justify-content: center; text-align: center; }
 
   .panel {
@@ -152,6 +158,16 @@
   .sound[aria-pressed="true"] .wave { display: inline; }
   .sound[aria-pressed="true"] .mute { display: none; }
 
+  /* loading screen */
+  .loader { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    background: #0c0d0f; transition: opacity .9s ease, visibility .9s; }
+  .loader.gone { opacity: 0; visibility: hidden; }
+  .loader-sign { font: 104px/1 "Sacramento", cursive; color: #dffdff; text-shadow: 0 0 6px #74f2f4, 0 0 22px #74f2f4, 0 0 60px rgba(116,242,244,.55);
+    animation: buzz 2.6s steps(1) infinite; }
+  .loader i { width: 120px; height: 1px; background: linear-gradient(90deg, transparent, var(--neon), transparent); background-size: 200% 100%; animation: sweep 1.4s linear infinite; }
+  @keyframes buzz { 0%, 100% { opacity: 1; } 8% { opacity: .35; } 10% { opacity: 1; } 47% { opacity: .6; } 48% { opacity: 1; } }
+  @keyframes sweep { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
   /* real-video mode */
   .film .grain { background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.5)), linear-gradient(rgba(0,0,0,.28), transparent 28%, transparent 62%, rgba(0,0,0,.5)); }
   .film-loading { position: fixed; left: clamp(18px, 4vw, 48px); bottom: 22px; z-index: 9; font-size: 13px; color: var(--muted);
@@ -169,15 +185,30 @@
   @media (max-width: 760px) {
     body { font-size: 17px; }
     .top .btn { display: none; }
-    .beat, .beat.right { align-items: flex-end; justify-content: center; padding-bottom: 12vh; }
-    .panel { padding: 26px 24px; background: rgba(20,21,23,.78); }
+    .beat, .beat.right { align-items: flex-end; justify-content: center; padding-bottom: 3vh; }
+    .beat.hero, .beat.finale { padding-bottom: 0; }
+    .panel { padding: 18px 20px 16px; border-radius: 18px; background: rgba(20,21,23,.66); }
+    .beat.right .panel { border-radius: 18px; }
+    .panel h2 { font-size: 28px; margin-bottom: 8px; }
+    .panel p { font-size: 15px; line-height: 1.5; }
+    .panel p:not(.sign) + p:not(.sign) { display: none; }   /* first paragraph only */
+    .prices { margin-top: 10px; }
+    .prices li { padding: 7px 0; }
+    .prices .amt { font-size: 22px; }
+    .note { font-size: 13px; margin-top: 8px; }
+    .sign { font-size: 28px; margin-top: 6px; }
+    h1 { font-size: 40px; }
+    .lede { font-size: 16px; margin-top: 12px; }
+    .where { font-size: 13px; margin-bottom: 10px; }
+    .cue { margin-top: 16px; }
+    .finale .panel { padding: 24px 12px; }
     .rail { display: none; }
     .visit { grid-template-columns: 1fr; }
     .shots { grid-template-columns: repeat(2, 1fr); }
     .sound span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .sound { padding: 6px 9px; }
   }
-  @media (prefers-reduced-motion: reduce) { .cue i { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .cue i, .loader-sign, .loader i { animation: none; } }
 </style>
 <script type="importmap">
   { "imports": {
@@ -205,6 +236,7 @@
   <a class="btn" href="https://youesthetics.glossgenius.com/services"><span class="en">Book now</span><span class="es">Reservar</span></a>
 </header>
 
+<div class="loader" id="loader" aria-hidden="true"><span class="loader-sign">You</span><i></i></div>
 <canvas id="stage" aria-hidden="true"></canvas>
 <div class="grain"></div>
 <div class="neon-drop" id="neonDrop" aria-hidden="true"></div>
@@ -368,6 +400,9 @@
   };
   document.querySelectorAll('[data-set-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.setLang)));
   setLang(start);
+  /* the scene calls this after its first frame; the timeout is a safety net */
+  window.pageReady = () => document.getElementById('loader').classList.add('gone');
+  setTimeout(window.pageReady, 15000);
 })();
 
 /* ---------- full service menu ---------- */

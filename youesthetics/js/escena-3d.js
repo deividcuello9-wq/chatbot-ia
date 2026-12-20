@@ -396,8 +396,8 @@ function updateAudio(neonOn, flickering, dist) {
    the camera settles while you read each chapter.
    ================================================================= */
 const shots = [
-  [0.00, [0, 3.7, 1.0],     [0, 3.7, -4]],
-  [0.10, [0, 3.55, 2.1],    [0, 3.5, -4]],
+  [0.00, [0, 3.75, 1.3],    [0, 3.25, -4]],   // sign sits in the upper half, above the hero text
+  [0.10, [0, 3.65, 2.5],    [0, 3.1, -4]],
   [0.24, [0.6, 2.7, 8.0],   [0, 1.8, -2]],
   [0.33, [-1.4, 2.3, 0.7],  [-2.8, 1.1, -1.6]],
   [0.43, [-2.4, 2.15, -0.75],[-2.85, 1.15, -1.6]],   // looking down into the pot
@@ -405,7 +405,7 @@ const shots = [
   [0.61, [3.9, 1.95, 1.5],  [0.9, 0.85, -1.3]],
   [0.68, [-0.9, 1.7, 0.0],  [-2.25, 1.1, -1.55]],
   [0.77, [-1.78, 1.36, -0.85], [-2.25, 1.1, -1.6]],
-  [0.88, [0, 3.0, 10.0],    [0, 2.2, -2]],
+  [0.88, [0, 3.5, 10.5],    [0, 1.05, -2]],   // room high in the frame, floor under the closing text
   [1.00, [0, 3.6, 5.5],     [0, 3.4, -4]],
 ].map(([p, pos, look]) => ({ p, pos: new THREE.Vector3(...pos), look: new THREE.Vector3(...look) }));
 const lookAt = new THREE.Vector3(), pointer = new THREE.Vector2(), sway = new THREE.Vector2();
@@ -420,6 +420,7 @@ function placeCamera(p) {
   if (camera.aspect < 1) {
     dir.subVectors(camera.position, lookAt).normalize();
     camera.position.addScaledVector(dir, (1 / camera.aspect - 1) * 2.2);
+    lookAt.y -= 1.2 * (1 - range(p, .12, .26));   // lift the sign above the hero text on phones
   }
   camera.lookAt(lookAt);
 }
@@ -512,6 +513,7 @@ onResize(() => {
 });
 applyQuality();
 const clock = new THREE.Clock();
+let shown = false;
 renderer.setAnimationLoop(now => {
   if (!playhead.visible) {
     canvas.style.visibility = 'hidden';
@@ -521,4 +523,5 @@ renderer.setAnimationLoop(now => {
   canvas.style.visibility = 'visible';
   if (clock.getElapsedTime() > 1.5) governor(now);
   frame(playhead.tick(), clock.getElapsedTime());
+  if (!shown && (fontsReady || clock.getElapsedTime() > 3)) { shown = true; window.pageReady?.(); }
 });

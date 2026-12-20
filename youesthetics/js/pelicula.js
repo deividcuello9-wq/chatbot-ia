@@ -90,6 +90,7 @@ export function start(film) {
     const w = set.width * k, h = set.height * k;
     ctx.drawImage(img, (W - w) * focusX, (H - h) / 2, w, h);
     drawn = f;
+    window.pageReady?.();
   }
   onResize(() => {
     const dpr = Math.min(devicePixelRatio, 2);

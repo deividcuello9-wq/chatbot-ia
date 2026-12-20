@@ -17,6 +17,7 @@ const after = document.querySelector('.after');
 const drop = document.getElementById('neonDrop');
 const seamLine = document.getElementById('neonSeam');
 const finaleActions = document.querySelector('.finale .actions');
+const heroPanel = document.querySelector('.hero .panel');
 export const beats = [...document.querySelectorAll('.beat')];
 
 /* The playhead: target follows the scrollbar, current eases toward it
@@ -44,6 +45,10 @@ function readScroll() {
   header.classList.toggle('solid', !playhead.visible || scrollY > start + len * .985);
   rail.classList.toggle('gone', scrollY > start + len);
   neonSeam();
+  // the hero text fades out as it rises, so it never sits on top of the sign
+  const fade = clamp((heroPanel.getBoundingClientRect().bottom - innerHeight * .74) / (innerHeight * .18));
+  heroPanel.style.opacity = fade;
+  heroPanel.style.visibility = fade > 0 ? 'visible' : 'hidden';
 }
 
 /* Neon thread: as the menu rises, a line drops from below the final
