@@ -1,1 +1,11 @@
-{ "frames": 0 }
+{
+  "frames": 478,
+  "fps": 10.746268335932289,
+  "focusX": 0.5,
+  "sets": {
+    "large": { "path": "video/frames/large/", "width": 1920, "height": 1080, "ext": "webp" },
+    "small": { "path": "video/frames/small/", "width": 960, "height": 540, "ext": "webp" },
+    "tall":  { "path": "video/frames/tall/",  "width": 720, "height": 1280, "ext": "webp" }
+  },
+  "segments": [[0, 85], [86, 171], [172, 257], [258, 305], [306, 391], [392, 477]]
+}

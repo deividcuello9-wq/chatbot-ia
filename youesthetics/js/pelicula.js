@@ -12,18 +12,35 @@
    }
    With one segment per chapter, clip 1 plays across chapter 1, clip 2
    across chapter 2, and so on, so the footage always matches the text.
+
+   Mixed mode: a segment can be null ("this chapter has no footage yet").
+   Then the 3D scene runs underneath and the film is drawn on its own
+   canvas on top, fading in only over the chapters that have a clip.
    ================================================================= */
 import { clamp, small, playhead, onResize } from './historia.js';
 
 export function start(film) {
-  document.documentElement.classList.add('film');
-  const sound = document.getElementById('sound');
-  if (sound) sound.hidden = true;          // the hum belongs to the 3D sign
+  const segments = Array.isArray(film.segments) ? film.segments : null;
+  const mixed = !!segments && segments.some(s => !s);
 
-  const canvas = document.getElementById('stage');
+  let canvas;
+  if (mixed) {
+    canvas = document.createElement('canvas');
+    canvas.className = 'film-layer';
+    canvas.setAttribute('aria-hidden', 'true');
+    document.getElementById('stage').after(canvas);
+  } else {
+    document.documentElement.classList.add('film');
+    const sound = document.getElementById('sound');
+    if (sound) sound.hidden = true;        // the hum belongs to the 3D sign
+    canvas = document.getElementById('stage');
+  }
   const ctx = canvas.getContext('2d');
   const total = film.frames;
-  const set = (small || innerWidth * devicePixelRatio < 1100) && film.sets.small ? film.sets.small : film.sets.large;
+  // phones held upright get the tall slice; small landscape screens the small set
+  const upright = innerHeight > innerWidth * 1.15;
+  const set = upright && film.sets.tall ? film.sets.tall
+    : (small || innerWidth * devicePixelRatio < 1100) && film.sets.small ? film.sets.small : film.sets.large;
   const name = i => `${set.path}${String(i + 1).padStart(4, '0')}.${set.ext}`;
   const focusX = film.focusX ?? .5;
 
@@ -61,18 +78,29 @@ export function start(film) {
 
   /* ---------- playhead → frame ---------- */
   let chapters = [];
-  const segments = Array.isArray(film.segments) ? film.segments : null;
+  const chapterOf = p => { const i = chapters.findIndex(([, b]) => p <= b); return i < 0 ? chapters.length - 1 : i; };
   function frameAt(p) {
     if (segments && segments.length === chapters.length) {
-      let i = chapters.findIndex(([a, b]) => p <= b);
-      if (i < 0) i = chapters.length - 1;
+      const i = chapterOf(p);
+      if (!segments[i]) return -1;
       const [a, b] = chapters[i], [f0, f1] = segments[i];
       return Math.round(f0 + clamp((p - a) / ((b - a) || 1)) * (f1 - f0));
     }
     return Math.round(p * (total - 1));
   }
+  // mixed mode: how much of the film shows at p (crossfades at chapter edges)
+  const FADE = .03;
+  function coverAt(p) {
+    if (!mixed || segments.length !== chapters.length) return 1;
+    const i = chapterOf(p), has = k => (segments[k] ? 1 : 0);
+    const [a, b] = chapters[i];
+    if (i > 0 && p - a < FADE) return has(i - 1) + (has(i) - has(i - 1)) * (.5 + (p - a) / FADE / 2);
+    if (i < chapters.length - 1 && b - p < FADE) return has(i) + (has(i + 1) - has(i)) * (.5 - (b - p) / FADE / 2);
+    return has(i);
+  }
   // nearest frame that has already arrived
   function nearest(f) {
+    if (f < 0) return -1;
     for (let d = 0; d < total; d++) {
       if (imgs[f - d]) return f - d;
       if (imgs[f + d]) return f + d;
@@ -90,14 +118,19 @@ export function start(film) {
     const w = set.width * k, h = set.height * k;
     ctx.drawImage(img, (W - w) * focusX, (H - h) / 2, w, h);
     drawn = f;
-    window.pageReady?.();
+    if (!mixed) window.pageReady?.();
   }
   onResize(() => {
     const dpr = Math.min(devicePixelRatio, 2);
     canvas.width = Math.round(innerWidth * dpr);
     canvas.height = Math.round(innerHeight * dpr);
     ctx.imageSmoothingQuality = 'high';
-    chapters = playhead.chapters();
+    // a chapter "starts" when its text reaches mid-screen, not when its
+    // section touches the top of the window: shift every edge up by that much
+    const story = document.getElementById('story');
+    const lead = innerHeight * .6 / (story.offsetHeight - innerHeight);
+    chapters = playhead.chapters().map(([a, b], i, all) => [
+      i === 0 ? 0 : clamp(a - lead), i === all.length - 1 ? 1 : clamp(b - lead)]);
     drawn = -1;
   });
 
@@ -105,7 +138,19 @@ export function start(film) {
     requestAnimationFrame(loop);
     canvas.style.visibility = playhead.visible ? 'visible' : 'hidden';
     if (!playhead.visible) return;
-    const f = nearest(frameAt(playhead.tick(.12)));
+    const p = mixed ? playhead.current : playhead.tick(.12);   // the 3D loop already moves the playhead
+    if (mixed) {
+      const c = coverAt(p);
+      canvas.style.opacity = c;
+      if (c <= 0) return;
+      // keep the closest clip's frame while fading out into a 3D chapter
+      const i = chapterOf(p), k = segments[i] ? i : segments[i - 1] && p - chapters[i][0] < FADE ? i - 1 : i + 1;
+      const pp = k === i ? p : k < i ? chapters[k][1] : chapters[k][0];
+      const f = nearest(frameAt(pp));
+      if (f >= 0) draw(f);
+      return;
+    }
+    const f = nearest(frameAt(p));
     if (f >= 0) draw(f);
   })();
 }

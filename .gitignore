@@ -4,3 +4,5 @@ __pycache__/
 
 # Vídeos originales del estudio: pesan mucho, solo se suben los fotogramas
 youesthetics/video/originales/
+youesthetics/video/fotos/
+.DS_Store

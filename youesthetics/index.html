@@ -49,6 +49,7 @@
 
   /* ---------- 3D stage ---------- */
   #stage { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; }
+  .film-layer { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; opacity: 0; pointer-events: none; }
   .grain { position: fixed; inset: 0; pointer-events: none; z-index: 1;
     background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55)); }
 
@@ -466,6 +467,8 @@ document.addEventListener('langchange', renderMenu);
    through Katy's video. Otherwise the 3D studio plays. Add ?3d to force 3D. */
 const film = await fetch('video/manifest.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
 if (film && film.frames > 0 && !new URLSearchParams(location.search).has('3d')) {
+  // a manifest with empty chapters (null segments) mixes film and 3D
+  if (film.segments?.some(s => !s)) await import('./js/escena-3d.js');
   (await import('./js/pelicula.js')).start(film);
 } else {
   await import('./js/escena-3d.js');
