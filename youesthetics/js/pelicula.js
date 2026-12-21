@@ -79,14 +79,28 @@ export function start(film) {
   /* ---------- playhead → frame ---------- */
   let chapters = [];
   const chapterOf = p => { const i = chapters.findIndex(([, b]) => p <= b); return i < 0 ? chapters.length - 1 : i; };
+  const perChapter = () => segments && segments.length === chapters.length;
+  function frameIn(i, p) {
+    if (!segments[i]) return -1;
+    const [a, b] = chapters[i], [f0, f1] = segments[i];
+    return Math.round(f0 + clamp((p - a) / ((b - a) || 1)) * (f1 - f0));
+  }
   function frameAt(p) {
-    if (segments && segments.length === chapters.length) {
-      const i = chapterOf(p);
-      if (!segments[i]) return -1;
-      const [a, b] = chapters[i], [f0, f1] = segments[i];
-      return Math.round(f0 + clamp((p - a) / ((b - a) || 1)) * (f1 - f0));
-    }
-    return Math.round(p * (total - 1));
+    return perChapter() ? frameIn(chapterOf(p), p) : Math.round(p * (total - 1));
+  }
+  /* Where two clips meet, dissolve one into the other instead of cutting:
+     the outgoing clip plays on to its last frame while the incoming one
+     fades in over it from its first frame. Returns [outgoing, incoming, mix]. */
+  const BLEND = .02;                       // half the dissolve, in playhead units
+  const smooth = t => t * t * (3 - 2 * t);
+  function blendAt(p) {
+    if (!perChapter()) return [frameAt(p), -1, 0];
+    const i = chapterOf(p), [a, b] = chapters[i], last = chapters.length - 1;
+    if (i < last && segments[i] && segments[i + 1] && p > b - BLEND)
+      return [frameIn(i, p), segments[i + 1][0], smooth(clamp((p - b + BLEND) / (2 * BLEND)))];
+    if (i > 0 && segments[i] && segments[i - 1] && p < a + BLEND)
+      return [segments[i - 1][1], frameIn(i, p), smooth(clamp((p - a + BLEND) / (2 * BLEND)))];
+    return [frameIn(i, p), -1, 0];
   }
   // mixed mode: how much of the film shows at p (crossfades at chapter edges)
   const FADE = .03;
@@ -110,14 +124,24 @@ export function start(film) {
 
   /* ---------- drawing: cover the screen, crop around focusX ---------- */
   let drawn = -1;
-  function draw(f) {
-    const img = imgs[f];
-    if (!img || f === drawn) return;
+  function paint(img, alpha) {
     const W = canvas.width, H = canvas.height;
     const k = Math.max(W / set.width, H / set.height);
     const w = set.width * k, h = set.height * k;
+    ctx.globalAlpha = alpha;
     ctx.drawImage(img, (W - w) * focusX, (H - h) / 2, w, h);
-    drawn = f;
+    ctx.globalAlpha = 1;
+  }
+  // draw frame f, with frame g dissolved over it at strength t (g = -1: none)
+  function draw(f, g = -1, t = 0) {
+    f = nearest(f); g = t > .004 ? nearest(g) : -1;
+    if (g >= 0 && t > .996) { f = g; g = -1; }
+    if (f < 0 && g >= 0) { f = g; g = -1; }
+    const key = g < 0 ? f : `${f}|${g}|${t.toFixed(2)}`;
+    if (f < 0 || key === drawn) return;
+    paint(imgs[f], 1);
+    if (g >= 0) paint(imgs[g], t);
+    drawn = key;
     if (!mixed) window.pageReady?.();
   }
   onResize(() => {
@@ -144,13 +168,12 @@ export function start(film) {
       canvas.style.opacity = c;
       if (c <= 0) return;
       // keep the closest clip's frame while fading out into a 3D chapter
-      const i = chapterOf(p), k = segments[i] ? i : segments[i - 1] && p - chapters[i][0] < FADE ? i - 1 : i + 1;
-      const pp = k === i ? p : k < i ? chapters[k][1] : chapters[k][0];
-      const f = nearest(frameAt(pp));
-      if (f >= 0) draw(f);
+      const i = chapterOf(p);
+      if (segments[i]) { draw(...blendAt(p)); return; }
+      const k = segments[i - 1] && p - chapters[i][0] < FADE ? i - 1 : i + 1;
+      draw(frameIn(k, k < i ? chapters[k][1] : chapters[k][0]));
       return;
     }
-    const f = nearest(frameAt(p));
-    if (f >= 0) draw(f);
+    draw(...blendAt(p));
   })();
 }
