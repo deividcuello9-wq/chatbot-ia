@@ -38,6 +38,16 @@ Si es más fácil, también vale **un solo vídeo continuo** con todo el recorri
 
 3. Recarga la web: ahora se ve el vídeo real en lugar del 3D. Para volver a ver el 3D, añade `?3d` a la dirección.
 
+### Si todavía faltan clips
+
+Pon un guion (`-`) en los capítulos que no tienen vídeo; esos siguen en 3D y el vídeo aparece con un fundido solo en los demás. Ahora mismo la cera (3) y el hielo (5) son clips generados con Higgsfield:
+
+```bash
+youesthetics/herramientas/preparar-video.sh - - youesthetics/video/originales/03-cera.mp4 - youesthetics/video/originales/05-hielo.mp4 -
+```
+
+Cuando lleguen los clips de Katy, sustituye cada `-` por su archivo, en orden.
+
 Opciones útiles:
 
 - `FRAMES=480`: más fotogramas, movimiento más suave, pero más peso (por defecto 360, unos 25 MB en escritorio y 10 MB en móvil).
